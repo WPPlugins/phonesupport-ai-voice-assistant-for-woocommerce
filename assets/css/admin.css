@@ -1,0 +1,37 @@
+.phonesupport-admin .phonesupport-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.phonesupport-admin .phonesupport-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 16px 20px; margin: 16px 0; }
+.phonesupport-admin .phonesupport-grid .phonesupport-card { margin: 16px 0 0; }
+.phonesupport-admin .phonesupport-card h2 { margin-top: 0; }
+.phonesupport-admin .phonesupport-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.phonesupport-admin .phonesupport-ok { background: #d1fae5; color: #065f46; }
+.phonesupport-admin .phonesupport-ko { background: #fee2e2; color: #991b1b; }
+.phonesupport-admin .phonesupport-big { font-size: 40px; font-weight: 700; margin: 8px 0; line-height: 1; }
+.phonesupport-admin .phonesupport-big span { font-size: 16px; font-weight: 400; color: #646970; }
+.phonesupport-admin .phonesupport-packs { display: flex; gap: 8px; flex-wrap: wrap; }
+.phonesupport-admin .phonesupport-warn { color: #b45309; font-weight: 600; }
+.phonesupport-admin .phonesupport-disconnect { margin-top: 24px; }
+.phonesupport-admin .phonesupport-code { font-size: 24px; letter-spacing: 6px; width: 10em; font-family: monospace; }
+.phonesupport-admin .phonesupport-breakdown { margin: 0 0 8px; }
+.phonesupport-admin .phonesupport-breakdown li { margin: 2px 0; }
+.phonesupport-admin .phonesupport-resend { margin-top: 16px; }
+.phonesupport-admin .phonesupport-kb h3 { margin-top: 8px; }
+.phonesupport-admin .phonesupport-kb form { display: inline-block; }
+.phonesupport-admin .phonesupport-pdfs { margin: 8px 0; }
+.phonesupport-admin .phonesupport-pdfs li { display: flex; align-items: center; gap: 6px; }
+.phonesupport-admin .phonesupport-pdfs form { margin-left: auto; }
+.phonesupport-admin .phonesupport-summary { background: #f0f6fc; border-left: 4px solid #2271b1; padding: 8px 12px; margin: 12px 0; }
+.phonesupport-admin .phonesupport-summary p { margin: 4px 0 0; }
+.phonesupport-admin .phonesupport-audio { width: 100%; max-width: 640px; margin: 8px 0 16px; }
+.phonesupport-admin .phonesupport-transcript { display: flex; flex-direction: column; gap: 8px; max-width: 760px; margin-bottom: 16px; }
+.phonesupport-admin .phonesupport-turn { max-width: 80%; padding: 8px 12px; border-radius: 12px; background: #f6f7f7; }
+.phonesupport-admin .phonesupport-turn p { margin: 2px 0 0; }
+.phonesupport-admin .phonesupport-turn--user { align-self: flex-end; background: #e7f5ea; }
+.phonesupport-admin .phonesupport-who { font-size: 11px; color: #646970; }
+.phonesupport-admin .phonesupport-search { display: block; font-size: 12px; color: #996800; margin-top: 2px; }
+.phonesupport-admin .phonesupport-dpa label { display: inline-block; max-width: 640px; line-height: 1.5; }
+.phonesupport-admin .phonesupport-card--warn { border-left: 4px solid #dba617; }
+.phonesupport-admin .phonesupport-kb form { margin-right: 8px; }
+.phonesupport-admin .phonesupport-kb form:has(input[name="auto"]) { display: block; }
+.phonesupport-admin .phonesupport-kb-progress { max-width: 520px; }
+.phonesupport-admin .phonesupport-kb-progress progress { width: 100%; height: 14px; }
+.phonesupport-admin #phonesupport-kb-scan form { display: inline-block; }

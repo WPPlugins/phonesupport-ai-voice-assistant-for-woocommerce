@@ -1,0 +1,73 @@
+.phonesupport { position: fixed; bottom: 20px; z-index: 99999; font-family: inherit; --phonesupport-color: #2563eb; }
+.phonesupport--right { right: 20px; }
+.phonesupport--left { left: 20px; }
+
+.phonesupport__fab {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--phonesupport-color); color: #fff; font-size: 15px; font-weight: 600; line-height: 1;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .18); transition: transform .15s ease;
+}
+.phonesupport__fab:hover { transform: translateY(-2px); }
+.phonesupport__fab:focus-visible, .phonesupport__hangup:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px var(--phonesupport-color); }
+.phonesupport__fab[hidden], .phonesupport__panel[hidden], .phonesupport [hidden] { display: none !important; }
+
+.phonesupport__panel {
+  width: 260px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 20px; border-radius: 16px; text-align: center;
+  background: #fff; color: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
+}
+.phonesupport__orb {
+  width: 72px; height: 72px; margin: 0 auto 12px; border-radius: 50%;
+  background: var(--phonesupport-color); opacity: .85;
+}
+.phonesupport[data-state="connecting"] .phonesupport__orb { animation: phonesupport-breathe 1.4s ease-in-out infinite; opacity: .5; }
+.phonesupport[data-state="listening"] .phonesupport__orb { animation: phonesupport-breathe 2.4s ease-in-out infinite; }
+.phonesupport[data-state="speaking"] .phonesupport__orb { animation: phonesupport-pulse .6s ease-in-out infinite alternate; }
+.phonesupport[data-state="ended"] .phonesupport__orb { opacity: .25; }
+
+.phonesupport__status { margin: 0 0 14px; font-size: 14px; min-height: 1.4em; }
+.phonesupport__navnote { margin: -6px 0 12px; font-size: 12px; line-height: 1.4; color: #555; }
+.phonesupport__hangup {
+  padding: 8px 18px; border: 0; border-radius: 999px; cursor: pointer;
+  background: #dc2626; color: #fff; font-size: 14px; font-weight: 600;
+}
+.phonesupport[data-state="ended"] .phonesupport__hangup { visibility: hidden; }
+
+@keyframes phonesupport-breathe { 50% { transform: scale(.9); } }
+@keyframes phonesupport-pulse { to { transform: scale(1.12); } }
+@media (prefers-reduced-motion: reduce) { .phonesupport__orb { animation: none !important; } }
+@media (max-width: 480px) { .phonesupport { bottom: 12px; } .phonesupport--right { right: 12px; } .phonesupport--left { left: 12px; } }
+.phonesupport__notice { margin: 12px 0 0; font-size: 11px; line-height: 1.4; color: #555; }
+.phonesupport__notice a { color: inherit; text-decoration: underline; }
+
+/* riepilogo via email */
+.phonesupport__recap-open, .phonesupport__close {
+  display: block; margin: 12px auto 0; padding: 4px 8px; border: 0; background: none; cursor: pointer;
+  color: var(--phonesupport-color); font-size: 13px; font-weight: 600; text-decoration: underline;
+}
+.phonesupport__recap { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #e5e7eb; text-align: left; }
+.phonesupport__recap-title { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.phonesupport__recap-hint, .phonesupport__recap-privacy { margin: 0 0 8px; font-size: 12px; line-height: 1.4; color: #555; }
+.phonesupport__recap-privacy { margin: 6px 0 0; font-size: 11px; }
+.phonesupport__recap-row { display: flex; gap: 6px; }
+.phonesupport__recap-row input {
+  flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 16px; color: #111; background: #fff;
+}
+.phonesupport__recap-row button {
+  padding: 7px 12px; border: 0; border-radius: 8px; cursor: pointer;
+  background: var(--phonesupport-color); color: #fff; font-size: 13px; font-weight: 600;
+}
+.phonesupport__recap-msg { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #111; min-height: 0; }
+.phonesupport__recap-msg:empty { display: none; }
+.phonesupport__order-row { margin-bottom: 6px; }
+.phonesupport__recap-open:focus-visible, .phonesupport__close:focus-visible, .phonesupport__recap-row button:focus-visible, .phonesupport__recap-row input:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }
+
+/* link citati dall'assistente */
+.phonesupport__links { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.phonesupport__links a {
+  display: block; padding: 8px 10px; border-radius: 10px; background: #f3f4f6; color: #111;
+  font-size: 13px; font-weight: 600; line-height: 1.3; text-decoration: none;
+  border-left: 3px solid var(--phonesupport-color); overflow-wrap: anywhere;
+}
+.phonesupport__links a:hover { background: #e5e7eb; }
+.phonesupport__links a:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }
