@@ -3,6 +3,7 @@
  * Conoscenze dell'assistente: estrae i contenuti del negozio direttamente da WordPress/WooCommerce
  * (più affidabile di un crawler: prende prezzi, disponibilità, spedizioni anche dietro JavaScript o login)
  * e li invia al backend PhoneSupport. Gestisce anche l'aggiornamento automatico giornaliero.
+ * Senza WooCommerce legge pagine e articoli del sito (aggiornati anche appena salvati).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -20,6 +21,8 @@ class PhoneSupport_Knowledge {
 	const BATCH         = 100;
 	const MAX_VARIATIONS = 50;
 	const MAX_PAGES     = 300;
+	/** articoli più recenti letti sui siti senza WooCommerce */
+	const MAX_POSTS     = 200;
 	const MAX_CATEGORIES = 300;
 	const MAX_DOC_CHARS = 20000;
 
@@ -37,6 +40,9 @@ class PhoneSupport_Knowledge {
 		add_action( 'woocommerce_variation_set_stock', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'woocommerce_product_set_stock_status', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'woocommerce_variation_set_stock_status', array( __CLASS__, 'mark_dirty' ) );
+		// Senza WooCommerce: pagine e articoli salvati, aggiornati entro un minuto.
+		add_action( 'save_post_page', array( __CLASS__, 'mark_dirty' ) );
+		add_action( 'save_post_post', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'trashed_post', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'untrashed_post', array( __CLASS__, 'mark_dirty' ) );
 		add_action( 'before_delete_post', array( __CLASS__, 'mark_dirty' ) );
@@ -47,16 +53,23 @@ class PhoneSupport_Knowledge {
 		return (bool) get_option( self::OPTION_AUTO, 1 );
 	}
 
-	// ------------------------------------------------------------------ prodotti cambiati
+	// ------------------------------------------------------------------ contenuti cambiati
 
-	/** @param int|WC_Product $product */
+	/**
+	 * Con WooCommerce: prodotti cambiati. Senza: pagine e articoli cambiati.
+	 * @param int|WC_Product $product
+	 */
 	public static function mark_dirty( $product ) {
-		$id = $product instanceof WC_Product ? $product->get_id() : absint( $product );
+		$id = ( class_exists( 'WC_Product' ) && $product instanceof WC_Product ) ? $product->get_id() : absint( $product );
 		if ( ! $id || ! self::auto_enabled() || ! PhoneSupport_Api::is_connected() ) {
 			return;
 		}
 		$type = get_post_type( $id );
-		if ( 'product_variation' === $type ) {
+		if ( ! phonesupport_has_woocommerce() ) {
+			if ( ! in_array( $type, array( 'page', 'post' ), true ) || wp_is_post_revision( $id ) || wp_is_post_autosave( $id ) ) {
+				return;
+			}
+		} elseif ( 'product_variation' === $type ) {
 			$id = (int) wp_get_post_parent_id( $id );
 		} elseif ( 'product' !== $type ) {
 			return;
@@ -74,7 +87,7 @@ class PhoneSupport_Knowledge {
 		}
 	}
 
-	/** Invia al server i prodotti cambiati (a blocchi), o li toglie se non sono più in vendita. */
+	/** Invia al server i prodotti (o le pagine e gli articoli) cambiati, a blocchi, o li toglie se non sono più pubblicati. */
 	public static function flush_dirty() {
 		$ids = array_map( 'absint', (array) get_option( self::OPTION_DIRTY, array() ) );
 		delete_option( self::OPTION_DIRTY );
@@ -85,6 +98,17 @@ class PhoneSupport_Knowledge {
 			$upsert = array();
 			$remove = array();
 			foreach ( $chunk as $id ) {
+				if ( ! phonesupport_has_woocommerce() ) {
+					$post = get_post( $id );
+					$doc  = $post && in_array( $post->post_type, array( 'page', 'post' ), true ) && self::post_included( $post ) ? self::finalize( self::post_doc( $post ) ) : null;
+					if ( $doc ) {
+						$upsert[] = $doc;
+					} else {
+						$remove[] = 'page:' . $id;
+						$remove[] = 'post:' . $id;
+					}
+					continue;
+				}
 				$p = wc_get_product( $id );
 				if ( $p && 'publish' === $p->get_status() && 'hidden' !== $p->get_catalog_visibility() && ! $p->is_type( 'variation' ) ) {
 					$upsert[] = self::finalize( self::product_doc( $p ) );
@@ -205,6 +229,16 @@ class PhoneSupport_Knowledge {
 
 	/** Prodotti in vendita da leggere, e quanti secondi servono più o meno per la scansione. */
 	public static function estimate() {
+		if ( ! phonesupport_has_woocommerce() ) {
+			// solo pagine e articoli: un blocco solo, pochi secondi
+			return array(
+				'products' => 0,
+				'included' => 0,
+				'max'      => self::MAX_PRODUCTS,
+				'seconds'  => 10,
+				'store'    => false,
+			);
+		}
 		$query = array(
 			'status'     => 'publish',
 			'visibility' => 'visible',
@@ -232,6 +266,7 @@ class PhoneSupport_Knowledge {
 			'included' => $included,
 			'max'      => self::MAX_PRODUCTS,
 			'seconds'  => (int) ceil( 5 + $included * $per_product ),
+			'store'    => true,
 		);
 	}
 
@@ -248,6 +283,9 @@ class PhoneSupport_Knowledge {
 	}
 
 	private static function money( $amount ) {
+		if ( ! function_exists( 'wc_price' ) ) {
+			return (string) $amount;
+		}
 		return html_entity_decode( wp_strip_all_tags( wc_price( $amount ) ), ENT_QUOTES, 'UTF-8' );
 	}
 
@@ -278,6 +316,17 @@ class PhoneSupport_Knowledge {
 			$lines[] = __( 'Description', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . ': ' . get_bloginfo( 'description' );
 		}
 		$lines[] = __( 'Website', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . ': ' . home_url();
+		if ( ! phonesupport_has_woocommerce() ) {
+			// sito senza negozio: indirizzo, orari e contatti sono nelle pagine
+			return array(
+				array(
+					'kind'  => 'store',
+					'title' => __( 'Site details', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'url'   => home_url( '/' ),
+					'text'  => implode( "\n", $lines ),
+				),
+			);
+		}
 		$address = array_filter(
 			array(
 				get_option( 'woocommerce_store_address' ),
@@ -361,19 +410,20 @@ class PhoneSupport_Knowledge {
 	}
 
 	private static function page_docs() {
-		$exclude = array_filter(
+		$woo     = phonesupport_has_woocommerce();
+		$exclude = $woo ? array_filter(
 			array(
 				wc_get_page_id( 'cart' ),
 				wc_get_page_id( 'checkout' ),
 				wc_get_page_id( 'myaccount' ),
 			),
 			static fn( $id ) => $id > 0
-		);
+		) : array();
 		$policy  = array_filter(
 			array(
 				(int) get_option( 'wp_page_for_privacy_policy' ),
-				wc_terms_and_conditions_page_id(),
-				(int) get_option( 'woocommerce_refund_returns_page_id' ),
+				$woo ? wc_terms_and_conditions_page_id() : 0,
+				$woo ? (int) get_option( 'woocommerce_refund_returns_page_id' ) : 0,
 			)
 		);
 		$pages   = get_posts(
@@ -389,22 +439,62 @@ class PhoneSupport_Knowledge {
 		$docs    = array();
 		$pages   = array_slice( array_values( array_filter( $pages, static fn( $p ) => ! in_array( $p->ID, $exclude, true ) ) ), 0, self::MAX_PAGES );
 		foreach ( $pages as $p ) {
-			// La "Pagina di esempio" creata da WordPress, se mai modificata, non è contenuto del negozio.
-			if ( 2 === $p->ID && 'sample-page' === $p->post_name && $p->post_date === $p->post_modified ) {
-				continue;
+			if ( self::post_included( $p ) ) {
+				$docs[] = self::post_doc( $p, in_array( $p->ID, $policy, true ) );
 			}
-			$docs[] = array(
-				'kind'  => in_array( $p->ID, $policy, true ) ? 'policy' : 'page',
-				'title' => wp_strip_all_tags( get_the_title( $p ) ),
-				'url'   => get_permalink( $p ),
-				'text'  => self::text( $p->post_content ),
+		}
+		if ( ! $woo ) {
+			// sito senza negozio: anche gli articoli più recenti (servizi, novità, guide)
+			$posts = get_posts(
+				array(
+					'post_type'      => 'post',
+					'post_status'    => 'publish',
+					'posts_per_page' => self::MAX_POSTS,
+					'has_password'   => false,
+					'orderby'        => 'date',
+					'order'          => 'DESC',
+				)
 			);
+			foreach ( $posts as $p ) {
+				if ( self::post_included( $p ) ) {
+					$docs[] = self::post_doc( $p );
+				}
+			}
 		}
 		return $docs;
 	}
 
+	/** Pagina o articolo da far leggere all'assistente: pubblicato, senza password, non i contenuti di esempio di WordPress mai modificati. */
+	private static function post_included( WP_Post $p ) {
+		if ( 'publish' !== $p->post_status || '' !== $p->post_password ) {
+			return false;
+		}
+		$untouched = $p->post_date === $p->post_modified;
+		if ( $untouched && ( ( 2 === $p->ID && 'sample-page' === $p->post_name ) || ( 1 === $p->ID && 'hello-world' === $p->post_name ) ) ) {
+			return false;
+		}
+		return true;
+	}
+
+	private static function post_doc( WP_Post $p, $policy = null ) {
+		if ( null === $policy ) {
+			$policy = (int) get_option( 'wp_page_for_privacy_policy' ) === $p->ID;
+		}
+		return array(
+			'kind'  => $policy ? 'policy' : 'page',
+			'title' => wp_strip_all_tags( get_the_title( $p ) ),
+			'url'   => get_permalink( $p ),
+			// riferimento stabile: la pagina si aggiorna da sola quando viene salvata
+			'ref'   => ( 'post' === $p->post_type ? 'post:' : 'page:' ) . $p->ID,
+			'text'  => self::text( $p->post_content ),
+		);
+	}
+
 	/** Categorie di prodotto con link, descrizione e alcuni prodotti: l'assistente può indicarle al visitatore. */
 	private static function category_docs() {
+		if ( ! phonesupport_has_woocommerce() ) {
+			return array();
+		}
 		$terms = get_terms(
 			array(
 				'taxonomy'   => 'product_cat',
@@ -449,6 +539,9 @@ class PhoneSupport_Knowledge {
 	}
 
 	private static function product_page( $page, $limit = self::BATCH ) {
+		if ( ! phonesupport_has_woocommerce() ) {
+			return array();
+		}
 		return wc_get_products(
 			array(
 				'status'     => 'publish',

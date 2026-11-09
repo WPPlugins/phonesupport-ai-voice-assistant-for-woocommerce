@@ -13,7 +13,7 @@
 .phonesupport__fab[hidden], .phonesupport__panel[hidden], .phonesupport [hidden] { display: none !important; }
 
 .phonesupport__panel {
-  width: 260px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 20px; border-radius: 16px; text-align: center;
+  width: 260px; max-width: calc(100vw - 24px); max-height: calc(100vh - 96px); overflow-y: auto; box-sizing: border-box; padding: 20px; border-radius: 16px; text-align: center;
   background: #fff; color: #111; box-shadow: 0 10px 40px rgba(0, 0, 0, .2);
 }
 .phonesupport__orb {
@@ -60,6 +60,11 @@
 .phonesupport__recap-msg { margin: 6px 0 0; font-size: 12px; line-height: 1.4; color: #111; min-height: 0; }
 .phonesupport__recap-msg:empty { display: none; }
 .phonesupport__order-row { margin-bottom: 6px; }
+.phonesupport__recap-row textarea {
+  flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; font-size: 16px; color: #111; background: #fff; resize: vertical;
+}
+.phonesupport__contact-send { justify-content: flex-end; }
+.phonesupport__recap-row textarea:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }
 .phonesupport__recap-open:focus-visible, .phonesupport__close:focus-visible, .phonesupport__recap-row button:focus-visible, .phonesupport__recap-row input:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }
 
 /* link citati dall'assistente */

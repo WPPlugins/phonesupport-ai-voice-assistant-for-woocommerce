@@ -217,6 +217,10 @@ class PhoneSupport_Api {
 		if ( $cart ) {
 			$body['cart'] = true;
 		}
+		// Sito senza WooCommerce: l'assistente parla del sito, non di un negozio, e non ha ordini né carrello.
+		if ( ! phonesupport_has_woocommerce() ) {
+			$body['store'] = false;
+		}
 		return self::request( 'POST', '/v1/call-tokens', $body );
 	}
 

@@ -4,25 +4,38 @@ Tags: voice assistant, ai, customer support, woocommerce, chatbot
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Requires Plugins: woocommerce
-Stable tag: 0.1.15
+Stable tag: 0.1.17
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A voice assistant that answers your store's visitors out loud about products, shipping and orders, day and night.
+A voice assistant that answers your visitors out loud, day and night: products and orders on WooCommerce stores, services and information on any site.
 
 == Description ==
 
-PhoneSupport adds a "Talk to us" button to your WooCommerce store. Visitors tap it and ask their question out loud, right from the browser, as if they were on the phone. An AI voice assistant answers in a natural voice using your store's own information.
+PhoneSupport adds a "Talk to us" button to your WordPress site or WooCommerce store. Visitors tap it and ask their question out loud, right from the browser, as if they were on the phone. An AI voice assistant answers in a natural voice using your site's own information.
+
+It works on any WordPress site (studios, hotels, restaurants, clinics, agencies, associations…) and has special features for WooCommerce stores.
 
 = What the assistant knows =
 
-* **Your catalogue and pages.** Scan your site with one click: products, prices, stock, pages, shipping zones and payment methods become the assistant's knowledge. Automatic updates keep prices and stock current: changed products are updated within a minute, everything else once a day. Variations (sizes, colours) are read with their own price and stock. Large catalogues (up to 10,000 products) are scanned in batches, with an estimate of the time needed before you start.
-* **Your instructions.** Upload PDFs with FAQs, price lists or store policies and the assistant follows them in every call.
-* **Your customers' orders.** Optionally, customers can ask where their order is. Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and billing email in the widget (the same check as the WooCommerce order tracking form). Orders are used only for the duration of the call, and addresses, emails, phone numbers and payment details are never shared.
-* **Add to cart by voice.** When a visitor asks, the assistant adds the product to their cart (asking which size or colour for products with variations). Visitors still review the cart and pay on their own. You can turn it off in the settings.
+* **Your site content.** Scan your site with one click: your pages (and, on sites without WooCommerce, your latest 200 posts) become the assistant's knowledge, and stay up to date automatically.
+* **Your instructions.** Upload PDFs with FAQs, price lists, opening hours or policies and the assistant follows them in every call.
 
-If something isn't in your store's information, the assistant says so instead of making it up.
+If something isn't in your site's information, the assistant says so instead of making it up.
+
+= Special features for WooCommerce =
+
+On WooCommerce stores, PhoneSupport also:
+
+* **Knows your whole catalogue.** Products, prices and sale prices, stock, categories, attributes and SKUs, plus shipping zones and costs, payment methods and store policies. Variations (sizes, colours) are read with their own price and stock. Large catalogues (up to 10,000 products) are scanned in batches, with an estimate of the time needed before you start.
+* **Keeps prices and stock current.** New, edited, sold-out and deleted products reach the assistant within a minute; everything else is refreshed once a day.
+* **Answers about orders.** Optionally, customers can ask where their order is. Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and billing email in the widget (the same check as the WooCommerce order tracking form). The assistant tells them the status, products, shipping method and tracking number (from Shipment Tracking, Advanced Shipment Tracking or AfterShip). Orders are used only for the duration of the call, and addresses, emails, phone numbers and payment details are never shared.
+* **Adds products to the cart by voice.** When a visitor asks, the assistant confirms the product and quantity, asks which size or colour for products with variations, and adds it to their cart. Visitors still review the cart and pay on their own. You can turn it off in the settings.
+* **Is compatible with High-Performance Order Storage (HPOS).**
+
+= Contact requests =
+
+Optionally, visitors can leave a contact request: a short form appears in the widget, and visitors either fill it in or tell their name, phone number or email and the reason to the assistant, who reads them back and writes them in the form so they can correct them. The request reaches your email when the call ends (reply to it to write to the visitor). Useful for call-backs, quotes and appointments, and when the assistant can't answer. The details are deleted from the PhoneSupport servers once the email is sent.
 
 = Email summary =
 
@@ -50,12 +63,16 @@ Payments are handled by Stripe. When the minutes run out, the button hides itsel
 
 == Installation ==
 
-1. Install and activate the plugin (WooCommerce must be active).
-2. Go to **WooCommerce → PhoneSupport**, enter your email, accept the Terms of Service and the Data Processing Agreement, and click **Activate PhoneSupport**.
-3. Enter the 6-digit code we email you: the 10-minute trial starts and the call button appears in your store.
+1. Install and activate the plugin.
+2. Go to **WooCommerce → PhoneSupport** (or **Settings → PhoneSupport** on sites without WooCommerce), enter your email, accept the Terms of Service and the Data Processing Agreement, and click **Activate PhoneSupport**.
+3. Enter the 6-digit code we email you: the 10-minute trial starts and the call button appears on your site.
 4. Pick a voice, click **Scan site** and, if you like, upload PDFs with your instructions.
 
 == Frequently Asked Questions ==
+
+= Do I need WooCommerce? =
+
+No. It works on any WordPress site, with extra features for WooCommerce stores. On any site the assistant answers from your pages, posts and PDF documents and can take contact requests; with WooCommerce it also knows your products and orders and can add products to the cart.
 
 = Does it work on mobile? =
 
@@ -90,6 +107,7 @@ The plugin's backend at https://api.phonesupport.app manages your account, credi
 * **When you scan your site or upload a PDF, and automatically when a product changes and once a day (unless you turn off automatic updates):** the text of your published products, pages, shipping zones, payment method names, store address and contact email, and of the PDFs you upload, is sent so the assistant can answer with it.
 * **When a visitor starts a call:** the visitor's browser connects to the service and streams microphone audio for the duration of the call. The service receives the visitor's IP address (stored only as a hash) and, if the orders feature is on and the customer is signed in, the customer's first name and last 10 orders (number, date, status, products, total, shipping and payment method, tracking, store notes). If the orders feature is on and a visitor who is not signed in types an order number and the billing email in the widget, your site checks them and, only if they match, sends that one order (same fields) to the service for the duration of the call. The number and email themselves are not sent to the service. When the assistant adds a product to the cart, the visitor's browser uses your store's own WooCommerce Store API; only the product name, quantity and result are sent back to the service. To let visitors resume a call after changing page, the service sends the last lines of the conversation, signed, to the visitor's browser, which keeps them only in that tab for 10 minutes and sends them back when the visitor resumes; the service does not store them.
 * **When a visitor asks for an email summary (only if you turn the feature on):** the email address the visitor types in the widget or says to the assistant is sent to the service, which emails the summary through its email delivery provider and deletes the address after sending.
+* **When a visitor leaves a contact request (only if you turn the feature on):** the name, phone number and/or email and the reason the visitor gives the assistant are emailed by the service to your site's email address when the call ends, then deleted from the service.
 * **When you open the dashboard:** your account status, settings, call list and recordings are loaded from the service.
 
 To provide the service it uses voice AI, hosting, email delivery and mailing list providers, listed as sub-processors in the Privacy Policy and the Data Processing Agreement. The plugin connects only to the PhoneSupport service, never to these providers directly.
@@ -113,6 +131,13 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.17 =
+* Contact requests: a form in the widget where visitors write their details (or check what the assistant took down). It can still be sent for a few minutes after the call.
+
+= 0.1.16 =
+* Works without WooCommerce: on any WordPress site the assistant answers from your pages, posts and documents (settings in Settings → PhoneSupport).
+* New: contact requests. The assistant takes the visitor's name, phone or email and reason, and you receive the request by email.
 
 = 0.1.15 =
 * The service now tells a scan you start yourself apart from the daily automatic update.

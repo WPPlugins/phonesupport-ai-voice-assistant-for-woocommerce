@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PhoneSupport – AI Voice Assistant for WooCommerce 0.1.11\n"
+"Project-Id-Version: PhoneSupport – AI Voice Assistant for WooCommerce 0.1.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/phonesupport-ai-voice-assistant-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-05T19:15:52+00:00\n"
+"POT-Creation-Date: 2026-11-09T16:14:02+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: phonesupport-ai-voice-assistant-for-woocommerce\n"
@@ -26,7 +26,7 @@ msgstr ""
 
 #. Description of the plugin
 #: phonesupport.php
-msgid "A voice assistant that answers your store's visitors out loud about products, shipping and orders."
+msgid "A voice assistant that answers your visitors out loud: products, shipping and orders on WooCommerce stores, services and information on any WordPress site."
 msgstr ""
 
 #. Author of the plugin
@@ -39,996 +39,1160 @@ msgstr ""
 msgid "https://innostudio.my/"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:39
-msgid "Permission denied."
+#. translators: 1: number of products, 2: duration (e.g. "about 4 minutes")
+#: includes/class-phonesupport-admin.php:49
+#, php-format
+msgid "Your store has %1$s products to read. The scan will take %2$s. Keep this page open until it finishes: you can keep working in another tab."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:50
-msgid "You already have an active subscription."
-msgstr ""
-
+#. translators: %s: maximum number of products
 #: includes/class-phonesupport-admin.php:51
-msgid "Invalid voice."
+#, php-format
+msgid "Only the first %s products will be read (in the order of your catalog)."
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:52
-msgid "Invalid API key: reconnect your site."
+msgid "Start scan"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:53
-msgid "The site URL does not match the registered one."
+msgid "Cancel"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:54
-msgid "Incorrect code."
+msgid "Stop"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:55
-msgid "The code has expired: request a new one."
+msgid "Counting products…"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:56
-msgid "Too many attempts: request a new code."
+msgid "Reading pages, categories and store settings…"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:57
-msgid "Request a new code."
+msgid "Reading pages and posts…"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:58
-msgid "Wait a minute before requesting a new code."
-msgstr ""
-
+#. translators: 1: products read, 2: total products, 3: time left
 #: includes/class-phonesupport-admin.php:59
-msgid "Email already verified."
+#, php-format
+msgid "Products read: %1$s of %2$s. Time left: %3$s."
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:60
-msgid "Verify your email first."
+msgid "Saving…"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:61
-msgid "Top-ups are available with an active subscription."
+msgid "Scan stopped. The assistant keeps using the previous content."
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:62
-msgid "Invalid data."
+msgid "The scan is still running. If you leave this page it will stop."
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:63
-msgid "To turn on automatic top-up, tick the authorisation box."
+msgid "The scan did not complete. The assistant keeps using the previous content. Please try again."
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:64
-msgid "Choose a top-up."
+msgid "less than a minute"
 msgstr ""
 
 #: includes/class-phonesupport-admin.php:65
-msgid "To turn on email summaries, first accept the updated Data Processing Agreement (box above)."
+msgid "about 1 minute"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:66
+#. translators: %s: number of minutes
+#: includes/class-phonesupport-admin.php:67
+#, php-format
+msgid "about %s minutes"
+msgstr ""
+
+#. translators: 1: hours, 2: minutes
+#: includes/class-phonesupport-admin.php:69
+#, php-format
+msgid "about %1$s h %2$s min"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:82
+#: includes/class-phonesupport-admin.php:324
+#: includes/class-phonesupport-admin.php:335
+msgid "Permission denied."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:93
+msgid "You already have an active subscription."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:94
+msgid "Invalid voice."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:95
+msgid "Invalid API key: reconnect your site."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:96
+msgid "The site URL does not match the registered one."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:97
+msgid "Incorrect code."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:98
+msgid "The code has expired: request a new one."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:99
+msgid "Too many attempts: request a new code."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:100
+msgid "Request a new code."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:101
+msgid "Wait a minute before requesting a new code."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:102
+msgid "Email already verified."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:103
+msgid "Verify your email first."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:104
+msgid "Top-ups are available with an active subscription."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:105
+msgid "Invalid data."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:106
+msgid "To turn on automatic top-up, tick the authorisation box."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:107
+msgid "Choose a top-up."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:108
+msgid "To turn on this feature, first accept the updated Data Processing Agreement (box above)."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:109
 msgid "Too many requests, try again in a few minutes."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:67
-#: includes/class-phonesupport-admin.php:296
+#: includes/class-phonesupport-admin.php:110
+#: includes/class-phonesupport-admin.php:392
 msgid "The file is not a valid PDF."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:68
+#: includes/class-phonesupport-admin.php:111
 msgid "Unable to read the PDF (damaged or password-protected file)."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:69
+#: includes/class-phonesupport-admin.php:112
 msgid "The PDF contains no text: it looks like a scan. Upload a PDF with selectable text."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:70
+#: includes/class-phonesupport-admin.php:113
 msgid "The PDF is too long (maximum 300 pages)."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:71
+#: includes/class-phonesupport-admin.php:114
 msgid "You have reached the maximum number of PDFs: delete one to upload another."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:72
-#: includes/class-phonesupport-admin.php:292
+#: includes/class-phonesupport-admin.php:115
+#: includes/class-phonesupport-admin.php:388
 msgid "The file is too large (maximum 10 MB)."
 msgstr ""
 
 #. translators: %s: error code
-#: includes/class-phonesupport-admin.php:75
+#: includes/class-phonesupport-admin.php:118
 #, php-format
 msgid "PhoneSupport service error: %s"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:96
+#: includes/class-phonesupport-admin.php:139
 msgid "Site reconnected to PhoneSupport."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:100
-#: includes/class-phonesupport-admin.php:140
+#: includes/class-phonesupport-admin.php:143
+#: includes/class-phonesupport-admin.php:183
 msgid "Enter a valid email address."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:103
+#: includes/class-phonesupport-admin.php:146
 msgid "To activate PhoneSupport you must accept the Terms of Service and the Data Processing Agreement."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:110
+#: includes/class-phonesupport-admin.php:153
 msgid "Site connected, but we couldn't send the email: request a new code."
 msgstr ""
 
 #. translators: %s: email address
-#: includes/class-phonesupport-admin.php:113
+#: includes/class-phonesupport-admin.php:156
 #, php-format
 msgid "We sent a verification code to %s."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:121
+#: includes/class-phonesupport-admin.php:164
 msgid "The code has 6 digits."
 msgstr ""
 
 #. translators: %d: trial minutes
-#: includes/class-phonesupport-admin.php:130
+#: includes/class-phonesupport-admin.php:173
 #, php-format
 msgid "Email verified! You have %d free trial minutes: the call button is already live in your store."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:132
+#. translators: %d: trial minutes
+#: includes/class-phonesupport-admin.php:173
+#, php-format
+msgid "Email verified! You have %d free trial minutes: the call button is already live on your site."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:175
 msgid "Email verified. The free trial has already been used with this address: subscribe to get started."
 msgstr ""
 
 #. translators: %s: email address
-#: includes/class-phonesupport-admin.php:147
+#: includes/class-phonesupport-admin.php:190
 #, php-format
 msgid "New code sent to %s."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:206
+#: includes/class-phonesupport-admin.php:250
 msgid "Settings saved."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:217
+#: includes/class-phonesupport-admin.php:261
 msgid "Checkout unavailable."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:239
+#: includes/class-phonesupport-admin.php:283
 msgid "Automatic top-up is on."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:239
+#: includes/class-phonesupport-admin.php:283
 msgid "Automatic top-up is off."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:247
+#: includes/class-phonesupport-admin.php:291
 msgid "Billing portal unavailable."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:260
+#: includes/class-phonesupport-admin.php:304
 msgid "New API key generated. The previous one no longer works."
 msgstr ""
 
+#. translators: %d: pages and posts
+#: includes/class-phonesupport-admin.php:368
+#, php-format
+msgid "Site scanned: %d pages and posts are now available to the assistant."
+msgstr ""
+
 #. translators: 1: products, 2: pages
-#: includes/class-phonesupport-admin.php:275
+#: includes/class-phonesupport-admin.php:372
 #, php-format
 msgid "Site scanned: %1$d products and %2$d pages are now available to the assistant."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:289
+#: includes/class-phonesupport-admin.php:385
 msgid "The file is too large for the server."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:289
+#: includes/class-phonesupport-admin.php:385
 msgid "Select a PDF file."
 msgstr ""
 
 #. translators: %s: file name
-#: includes/class-phonesupport-admin.php:303
+#: includes/class-phonesupport-admin.php:399
 #, php-format
 msgid "PDF “%s” uploaded: the assistant now knows its content."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:314
+#: includes/class-phonesupport-admin.php:410
 msgid "Document deleted."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:325
+#: includes/class-phonesupport-admin.php:421
 msgid "Site content removed from the assistant."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:332
-msgid "Daily automatic refresh enabled."
+#: includes/class-phonesupport-admin.php:428
+msgid "Automatic updates enabled."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:332
+#: includes/class-phonesupport-admin.php:428
 msgid "Automatic refresh disabled."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:343
+#: includes/class-phonesupport-admin.php:439
 msgid "Recording and transcript permanently deleted."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:351
+#: includes/class-phonesupport-admin.php:447
 msgid "Tick the box to accept the agreement."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:358
+#: includes/class-phonesupport-admin.php:454
 msgid "Data Processing Agreement accepted."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:366
+#: includes/class-phonesupport-admin.php:462
 msgid "Site disconnected from PhoneSupport."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:385
+#: includes/class-phonesupport-admin.php:481
 msgid "PhoneSupport – AI Voice Assistant"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:393
+#: includes/class-phonesupport-admin.php:489
 msgid "Payment complete! Your credit will be available in a few seconds."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:440
+#: includes/class-phonesupport-admin.php:536
 msgid "Connect your store"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:441
+#: includes/class-phonesupport-admin.php:536
+msgid "Connect your site"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:537
 msgid "Enter your email: we'll send you a verification code and, once verified, you get a 10-minute free trial."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:444
+#: includes/class-phonesupport-admin.php:540
 msgid "Already have an API key?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:446
+#: includes/class-phonesupport-admin.php:542
 msgid "Send me product news and offers by email (optional). I can unsubscribe at any time."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:447
+#: includes/class-phonesupport-admin.php:543
 msgid "Activate PhoneSupport"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:454
+#: includes/class-phonesupport-admin.php:550
 msgid "Terms of Service"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:455
+#: includes/class-phonesupport-admin.php:551
 msgid "Data Processing Agreement"
 msgstr ""
 
 #. translators: 1: link to the terms of service, 2: link to the data processing agreement
-#: includes/class-phonesupport-admin.php:459
+#: includes/class-phonesupport-admin.php:555
 #, php-format
 msgid "I accept the %1$s and the %2$s (Art. 28 GDPR) of Digital Innovation Studio PLT, which will process my site visitors' data on my behalf."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:468
+#: includes/class-phonesupport-admin.php:564
 msgid "We have updated the Data Processing Agreement"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:469
+#: includes/class-phonesupport-admin.php:565
 msgid "The new version covers email summaries of calls. The voice assistant keeps working; accept the update to use the new features."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:471
+#: includes/class-phonesupport-admin.php:567
 msgid "Accept the Data Processing Agreement"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:472
+#: includes/class-phonesupport-admin.php:568
 msgid "You need to accept the agreement to use the voice assistant: until you do, the call button stays off."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:476
+#: includes/class-phonesupport-admin.php:572
 msgid "Accept"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:489
+#: includes/class-phonesupport-admin.php:585
 msgid "Verify your email"
 msgstr ""
 
 #. translators: %s: email address
-#: includes/class-phonesupport-admin.php:491
+#: includes/class-phonesupport-admin.php:587
 #, php-format
 msgid "We sent a 6-digit code to <strong>%s</strong>. Enter it below to activate your free trial minutes."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:494
+#: includes/class-phonesupport-admin.php:590
 msgid "Verify"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:497
+#: includes/class-phonesupport-admin.php:593
 msgid "Didn't get the code?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:498
+#: includes/class-phonesupport-admin.php:594
 msgid "Check your spam folder too. You can request a new code or change the address."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:501
+#: includes/class-phonesupport-admin.php:597
 msgid "Send a new code"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:512
+#: includes/class-phonesupport-admin.php:608
 msgid "Automatic top-up"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:515
+#: includes/class-phonesupport-admin.php:611
 msgid "the card was declined"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:516
+#: includes/class-phonesupport-admin.php:612
 msgid "the bank asked to confirm the payment"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:517
+#: includes/class-phonesupport-admin.php:613
 msgid "no card is saved on the subscription"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:519
+#: includes/class-phonesupport-admin.php:615
 msgid "the payment did not go through"
 msgstr ""
 
 #. translators: %s: reason
-#: includes/class-phonesupport-admin.php:521
+#: includes/class-phonesupport-admin.php:617
 #, php-format
 msgid "Automatic top-up is paused because %s. Buy minutes manually or turn it back on below."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:524
+#: includes/class-phonesupport-admin.php:620
 msgid "The subscription has been cancelled: no automatic top-ups will be charged."
 msgstr ""
 
 #. translators: %d: minutes
-#: includes/class-phonesupport-admin.php:529
+#: includes/class-phonesupport-admin.php:625
 #, php-format
 msgid "Top up automatically when fewer than %d minutes are left"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:530
+#: includes/class-phonesupport-admin.php:626
 msgid "Top-up"
 msgstr ""
 
 #. translators: 1: minutes, 2: price
-#: includes/class-phonesupport-admin.php:533
+#: includes/class-phonesupport-admin.php:629
 #, php-format
 msgid "%1$d minutes – %2$s"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:535
+#: includes/class-phonesupport-admin.php:631
 msgid "at most"
 msgstr ""
 
 #. translators: %d: number of top-ups
-#: includes/class-phonesupport-admin.php:538
+#: includes/class-phonesupport-admin.php:634
 #, php-format
 msgid "%d time a month"
 msgid_plural "%d times a month"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-phonesupport-admin.php:542
+#: includes/class-phonesupport-admin.php:638
 msgid "I authorise Digital Innovation Studio PLT to charge the chosen top-up to the card on my subscription each time the credit drops below the threshold, up to the monthly limit. I can turn this off at any time."
 msgstr ""
 
 #. translators: 1: used, 2: limit
-#: includes/class-phonesupport-admin.php:546
+#: includes/class-phonesupport-admin.php:642
 #, php-format
 msgid "Automatic top-ups this month: %1$d of %2$d."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:548
+#: includes/class-phonesupport-admin.php:644
 msgid "Save automatic top-up"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:561
+#: includes/class-phonesupport-admin.php:657
 msgid "Subscription"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:563
+#: includes/class-phonesupport-admin.php:659
 msgid "Active"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:565
+#: includes/class-phonesupport-admin.php:661
 msgid "Yearly plan"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:565
+#: includes/class-phonesupport-admin.php:661
 msgid "Monthly plan"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-phonesupport-admin.php:571
+#: includes/class-phonesupport-admin.php:667
 #, php-format
 msgid "Cancelled: active until <strong>%s</strong>, then it won't renew."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:572
+#: includes/class-phonesupport-admin.php:668
 msgid "You can use the included minutes until then. Changed your mind? Resume it from \"Manage subscription and invoices\"."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:576
+#: includes/class-phonesupport-admin.php:672
 msgid "Next renewal:"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:581
+#: includes/class-phonesupport-admin.php:677
 msgid "Manage subscription and invoices"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:584
+#: includes/class-phonesupport-admin.php:680
 msgid "Not active"
 msgstr ""
 
 #. translators: 1: price, 2: included minutes
-#: includes/class-phonesupport-admin.php:590
+#: includes/class-phonesupport-admin.php:686
 #, php-format
 msgid "%1$s/month with %2$d minutes of conversation included every month."
 msgstr ""
 
 #. translators: %s: price
-#: includes/class-phonesupport-admin.php:600
+#: includes/class-phonesupport-admin.php:696
 #, php-format
 msgid "Monthly – %s/month"
 msgstr ""
 
 #. translators: %s: price
-#: includes/class-phonesupport-admin.php:609
+#: includes/class-phonesupport-admin.php:705
 #, php-format
 msgid "Yearly – %s/year (2 months free)"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:615
+#: includes/class-phonesupport-admin.php:711
 msgid "Update payment method"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:622
+#: includes/class-phonesupport-admin.php:718
 msgid "Available minutes"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:626
+#: includes/class-phonesupport-admin.php:722
 msgid "Free trial"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:629
+#: includes/class-phonesupport-admin.php:725
 msgid "Included in subscription"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:629
+#: includes/class-phonesupport-admin.php:725
 msgid "reset at renewal"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:632
+#: includes/class-phonesupport-admin.php:728
 msgid "Top-ups"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:632
+#: includes/class-phonesupport-admin.php:728
 msgid "never expire, used with an active subscription"
 msgstr ""
 
 #. translators: 1: minutes, 2: date
-#: includes/class-phonesupport-admin.php:640
+#: includes/class-phonesupport-admin.php:736
 #, php-format
 msgid "You have %1$s top-up minutes you can't use without a subscription. Resubscribe by %2$s to get them back, otherwise they will be lost."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:646
+#: includes/class-phonesupport-admin.php:742
 msgid "Top-ups can only be used with an active subscription."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:651
+#: includes/class-phonesupport-admin.php:747
 msgid "Buy more minutes"
 msgstr ""
 
 #. translators: 1: minutes, 2: price
-#: includes/class-phonesupport-admin.php:656
+#: includes/class-phonesupport-admin.php:752
 #, php-format
 msgid "+%1$d min – %2$s"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:659
+#: includes/class-phonesupport-admin.php:755
 msgid "Top-up minutes never expire and are used while your subscription is active."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:664
+#: includes/class-phonesupport-admin.php:760
 msgid "The widget is hidden: the free trial has ended. Subscribe to continue."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:665
+#: includes/class-phonesupport-admin.php:761
 msgid "The widget is hidden: an active subscription is required."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:666
+#: includes/class-phonesupport-admin.php:762
 msgid "The widget is hidden: no minutes left. Buy a top-up or wait for the renewal."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:667
+#: includes/class-phonesupport-admin.php:763
 msgid "The widget is turned off in the settings."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:668
+#: includes/class-phonesupport-admin.php:764
 msgid "Verify your email to enable the widget."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:669
+#: includes/class-phonesupport-admin.php:765
 msgid "The widget is hidden: accept the Data Processing Agreement (box above)."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:670
+#: includes/class-phonesupport-admin.php:766
 msgid "Account suspended because of a payment dispute. Contact PhoneSupport support."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:679
+#: includes/class-phonesupport-admin.php:775
 msgid "Assistant knowledge"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:680
+#: includes/class-phonesupport-admin.php:776
 msgid "Let the assistant read your store content so it answers consistently about products, prices, shipping and terms of sale."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:690
+#: includes/class-phonesupport-admin.php:776
+msgid "Let the assistant read your pages, posts and documents so it answers consistently about your services, prices, opening hours and terms."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:786
 msgid "Site content"
 msgstr ""
 
+#. translators: %d: pages and posts
+#: includes/class-phonesupport-admin.php:793
+#, php-format
+msgid "%d pages and posts"
+msgstr ""
+
 #. translators: 1: products, 2: categories, 3: pages, 4: settings
-#: includes/class-phonesupport-admin.php:697
+#: includes/class-phonesupport-admin.php:796
 #, php-format
 msgid "%1$d products, %2$d categories, %3$d pages, %4$d store sheets (store, shipping, payments)"
 msgstr ""
 
 #. translators: %s: date
-#: includes/class-phonesupport-admin.php:707
+#: includes/class-phonesupport-admin.php:806
 #, php-format
 msgid "Last scan: %s"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:713
+#: includes/class-phonesupport-admin.php:812
 msgid "The site hasn't been scanned yet."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:716
+#: includes/class-phonesupport-admin.php:816
 msgid "Rescan"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:716
+#: includes/class-phonesupport-admin.php:816
 msgid "Scan site"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:719
-msgid "Refresh automatically every day (prices and stock always up to date)"
+#: includes/class-phonesupport-admin.php:821
+msgid "Keep up to date automatically: changed products within a minute (prices, stock, new and deleted products), everything else once a day"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:723
+#: includes/class-phonesupport-admin.php:821
+msgid "Keep up to date automatically: changed pages and posts within a minute, everything else once a day"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:825
 msgid "Remove site content"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:729
+#: includes/class-phonesupport-admin.php:831
 msgid "PDF documents"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:730
+#: includes/class-phonesupport-admin.php:832
 msgid "Instructions, FAQs, price lists, policies: the assistant follows them during calls. PDFs with selectable text, up to 10 MB."
 msgstr ""
 
 #. translators: %d: pages
-#: includes/class-phonesupport-admin.php:736
+#: includes/class-phonesupport-admin.php:838
 #, php-format
 msgid "%d page"
 msgid_plural "%d pages"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-phonesupport-admin.php:739
+#: includes/class-phonesupport-admin.php:841
 msgid "Delete"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:739
+#: includes/class-phonesupport-admin.php:841
 msgid "Delete this document?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:746
+#: includes/class-phonesupport-admin.php:848
 msgid "Upload PDF"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:752
+#: includes/class-phonesupport-admin.php:854
 msgid "Your catalogue is large: during calls the assistant searches products and pages when needed (it always knows the PDF instructions, shipping and policies)."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:762
-#: includes/class-phonesupport-admin.php:941
+#: includes/class-phonesupport-admin.php:854
+msgid "Your site has a lot of content: during calls the assistant searches pages and posts when needed (it always knows the PDF instructions and policies)."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:864
+#: includes/class-phonesupport-admin.php:1059
 msgid "Assistant"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:766
+#: includes/class-phonesupport-admin.php:868
 msgid "Widget enabled"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:766
+#: includes/class-phonesupport-admin.php:868
 msgid "Show the call button in the store"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:768
+#: includes/class-phonesupport-admin.php:868
+msgid "Show the call button on the site"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:870
 msgid "Voice"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:771
+#: includes/class-phonesupport-admin.php:873
 msgid "Unable to load the available voices."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:783
+#: includes/class-phonesupport-admin.php:885
 msgid "Listen"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:788
+#: includes/class-phonesupport-admin.php:890
 msgid "Language"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:794
+#: includes/class-phonesupport-admin.php:896
 msgid "Welcome message"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:794
+#: includes/class-phonesupport-admin.php:896
 msgid "Hi! How can I help you?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:794
+#: includes/class-phonesupport-admin.php:896
 msgid "Leave empty to generate it automatically."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:796
+#: includes/class-phonesupport-admin.php:898
 msgid "Instructions for the assistant"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:796
+#: includes/class-phonesupport-admin.php:898
 msgid "You are the assistant of the store … Opening hours, shipping, returns …"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:798
+#: includes/class-phonesupport-admin.php:898
+msgid "You are the assistant of … Opening hours, services, how to book …"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:903
 msgid "Customer orders"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:799
+#: includes/class-phonesupport-admin.php:904
 msgid "The assistant can answer customers about their orders (status, products, shipping, tracking)"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:800
+#: includes/class-phonesupport-admin.php:905
 msgid "Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and the billing email in the widget (the same check as the WooCommerce order tracking form). Orders are used only for the duration of the call; addresses, emails, phone numbers and payment details are never shared. Remember to mention this in your privacy policy."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:812
+#: includes/class-phonesupport-admin.php:918
 msgid "Call limits"
 msgstr ""
 
 #. translators: %d: maximum minutes
-#: includes/class-phonesupport-admin.php:818
+#: includes/class-phonesupport-admin.php:924
 msgid "Maximum call length"
 msgstr ""
 
 #. translators: %d: maximum minutes
-#: includes/class-phonesupport-admin.php:818
+#: includes/class-phonesupport-admin.php:924
 #, php-format
 msgid "min (up to %d)"
 msgstr ""
 
 #. translators: %d: maximum simultaneous calls
-#: includes/class-phonesupport-admin.php:820
+#: includes/class-phonesupport-admin.php:926
 msgid "Simultaneous calls on the site"
 msgstr ""
 
 #. translators: %d: maximum simultaneous calls
-#: includes/class-phonesupport-admin.php:820
+#: includes/class-phonesupport-admin.php:926
 #, php-format
 msgid "(up to %d)"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:821
+#: includes/class-phonesupport-admin.php:927
 msgid "Calls per visitor per hour"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:822
+#: includes/class-phonesupport-admin.php:928
 msgid "They protect your minutes: a call ends when it reaches the maximum length, and extra calls are refused politely."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:826
+#: includes/class-phonesupport-admin.php:932
 msgid "Email summary"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:827
+#: includes/class-phonesupport-admin.php:933
 msgid "Offer visitors a written summary of the call by email"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:828
+#: includes/class-phonesupport-admin.php:934
 msgid "Include the full transcript"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:829
+#: includes/class-phonesupport-admin.php:935
 msgid "Send me a copy of every summary"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:830
+#: includes/class-phonesupport-admin.php:936
 msgid "The visitor chooses whether to type the address in the widget or dictate it to the assistant, who reads it back to confirm. The summary is sent when the call ends, with links to the products and pages mentioned; replies go to your store email. The address is deleted after sending. Remember to mention this in your privacy policy."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:832
+#: includes/class-phonesupport-admin.php:938
 msgid "Email summaries are paused until you accept the updated Data Processing Agreement (box above)."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:836
+#: includes/class-phonesupport-admin.php:942
+msgid "Contact requests"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:943
+msgid "Let visitors leave a contact request (name, phone or email, reason)"
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:944
+msgid "Useful for call-backs, quotes and appointments, and when the assistant can't answer. The assistant reads the details back to confirm, and the request reaches your email when the call ends; the details are then deleted from the PhoneSupport servers. Remember to mention this in your privacy policy."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:946
+msgid "Contact requests are paused until you accept the updated Data Processing Agreement (box above)."
+msgstr ""
+
+#: includes/class-phonesupport-admin.php:950
 msgid "Call recording"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:837
+#: includes/class-phonesupport-admin.php:951
 msgid "Keep transcripts"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:838
+#: includes/class-phonesupport-admin.php:952
 msgid "Keep audio recordings"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:839
+#: includes/class-phonesupport-admin.php:953
 msgid "Delete automatically after"
 msgstr ""
 
 #. translators: %d: days
-#: includes/class-phonesupport-admin.php:842
+#: includes/class-phonesupport-admin.php:956
 #, php-format
 msgid "%d day"
 msgid_plural "%d days"
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-phonesupport-admin.php:845
+#: includes/class-phonesupport-admin.php:959
 msgid "Visitors are told in the widget that the conversation is recorded and for how long. Remember to mention this in your site's privacy policy too. If you turn off both options, each conversation is deleted a few minutes after it ends."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:848
+#: includes/class-phonesupport-admin.php:965
 msgid "Add to cart"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:849
+#: includes/class-phonesupport-admin.php:966
 msgid "When asked, the assistant can add products to the visitor's cart"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:850
+#: includes/class-phonesupport-admin.php:967
 msgid "The assistant confirms the product and quantity first, and asks which option to pick for products with variations. Visitors still review the cart and pay on their own."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:853
+#: includes/class-phonesupport-admin.php:971
 msgid "Button appearance"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:854
+#: includes/class-phonesupport-admin.php:972
 msgid "Bottom right"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:854
+#: includes/class-phonesupport-admin.php:972
 msgid "Bottom left"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:855
+#: includes/class-phonesupport-admin.php:973
 #: includes/class-phonesupport-widget.php:107
 msgid "Talk to us"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:860
+#: includes/class-phonesupport-admin.php:978
 msgid "Save settings"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:866
+#: includes/class-phonesupport-admin.php:984
 msgid "Recent calls"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:868
+#: includes/class-phonesupport-admin.php:986
 msgid "No calls yet."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:871
+#: includes/class-phonesupport-admin.php:989
 msgid "Date"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:871
+#: includes/class-phonesupport-admin.php:989
 msgid "Duration"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:871
+#: includes/class-phonesupport-admin.php:989
 msgid "Outcome"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:875
+#: includes/class-phonesupport-admin.php:993
 msgid "Listen and read"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:891
+#: includes/class-phonesupport-admin.php:1009
 msgid "In progress"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:894
+#: includes/class-phonesupport-admin.php:1012
 msgid "Ended by the assistant"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:895
+#: includes/class-phonesupport-admin.php:1013
 msgid "Ended by the visitor"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:896
+#: includes/class-phonesupport-admin.php:1014
 msgid "Out of minutes"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:897
+#: includes/class-phonesupport-admin.php:1015
 msgid "Maximum duration reached"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:899
+#: includes/class-phonesupport-admin.php:1017
 msgid "Interrupted"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:903
+#: includes/class-phonesupport-admin.php:1021
 msgid "Back to dashboard"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:913
+#: includes/class-phonesupport-admin.php:1031
 msgid "Call"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:922
+#: includes/class-phonesupport-admin.php:1040
 msgid "The recording has been deleted."
 msgstr ""
 
 #. translators: %d: days
-#: includes/class-phonesupport-admin.php:923
+#: includes/class-phonesupport-admin.php:1041
 #, php-format
 msgid "The recording is no longer available (retention: %d days) or was not recorded."
 msgstr ""
 
 #. translators: %d: days
-#: includes/class-phonesupport-admin.php:924
+#: includes/class-phonesupport-admin.php:1042
 msgid "The call didn't start: no recording."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:925
+#: includes/class-phonesupport-admin.php:1043
 msgid "Call recording is turned off in the settings."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:932
+#: includes/class-phonesupport-admin.php:1050
 msgid "Summary"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:938
+#: includes/class-phonesupport-admin.php:1056
 msgid "Transcript"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:941
+#: includes/class-phonesupport-admin.php:1059
 msgid "Visitor"
 msgstr ""
 
 #. translators: %s: search query
-#: includes/class-phonesupport-admin.php:947
+#: includes/class-phonesupport-admin.php:1065
 #, php-format
 msgid "Searched the site: “%s”"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:958
+#: includes/class-phonesupport-admin.php:1076
 msgid "Delete recording and transcript"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:958
+#: includes/class-phonesupport-admin.php:1076
 msgid "Permanently delete this call's audio and transcript?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:963
+#: includes/class-phonesupport-admin.php:1081
 msgid "API key"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:964
+#: includes/class-phonesupport-admin.php:1082
 msgid "Keep it safe: you need it to reconnect the site (e.g. after a migration) without losing your subscription and credit."
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:967
+#: includes/class-phonesupport-admin.php:1085
 msgid "Generate a new API key"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:967
+#: includes/class-phonesupport-admin.php:1085
 msgid "The current key will stop working. Continue?"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:971
+#: includes/class-phonesupport-admin.php:1089
 msgid "Disconnect this site"
 msgstr ""
 
-#: includes/class-phonesupport-admin.php:971
+#: includes/class-phonesupport-admin.php:1089
 msgid "Disconnect this site from PhoneSupport?"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:80
+#: includes/class-phonesupport-knowledge.php:298
 msgid "(untitled)"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:94
+#: includes/class-phonesupport-knowledge.php:314
+#: includes/class-phonesupport-widget.php:134
 msgid "Name"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:96
+#: includes/class-phonesupport-knowledge.php:316
 msgid "Description"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:98
+#: includes/class-phonesupport-knowledge.php:318
 msgid "Website"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:107
+#: includes/class-phonesupport-knowledge.php:324
+msgid "Site details"
+msgstr ""
+
+#: includes/class-phonesupport-knowledge.php:338
 msgid "Address"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:109
+#: includes/class-phonesupport-knowledge.php:340
 msgid "Currency"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:112
+#: includes/class-phonesupport-knowledge.php:343
 msgid "Contact email"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:116
+#: includes/class-phonesupport-knowledge.php:347
 msgid "Store details"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:125
+#: includes/class-phonesupport-knowledge.php:356
 msgid "Rest of the world"
 msgstr ""
 
 #. translators: %s: amount
-#: includes/class-phonesupport-knowledge.php:140
+#: includes/class-phonesupport-knowledge.php:371
 #, php-format
 msgid "free on orders from %s"
 msgstr ""
 
 #. translators: %s: amount
-#: includes/class-phonesupport-knowledge.php:140
+#: includes/class-phonesupport-knowledge.php:371
 msgid "free"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:156
+#: includes/class-phonesupport-knowledge.php:387
 msgid "Shipping"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:173
+#: includes/class-phonesupport-knowledge.php:404
 msgid "Payment methods"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:257
+#: includes/class-phonesupport-knowledge.php:529
 msgid "Products"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:301
-#: includes/class-phonesupport-knowledge.php:308
-msgid "Price"
+#: includes/class-phonesupport-knowledge.php:560
+msgid "out of stock"
 msgstr ""
 
-#. translators: 1: min, 2: max
-#: includes/class-phonesupport-knowledge.php:301
+#: includes/class-phonesupport-knowledge.php:563
+msgid "available on backorder"
+msgstr ""
+
+#. translators: %d: items left
+#: includes/class-phonesupport-knowledge.php:568
 #, php-format
-msgid "from %1$s to %2$s"
+msgid "in stock (only %d left)"
+msgstr ""
+
+#: includes/class-phonesupport-knowledge.php:570
+msgid "in stock"
 msgstr ""
 
 #. translators: %s: regular price
-#: includes/class-phonesupport-knowledge.php:306
+#: includes/class-phonesupport-knowledge.php:587
+#: includes/class-phonesupport-knowledge.php:616
 #, php-format
 msgid "on sale, regular price %s"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:311
+#. translators: %d: number of variations not listed
+#: includes/class-phonesupport-knowledge.php:599
+#, php-format
+msgid "…and %d more variations"
+msgstr ""
+
+#: includes/class-phonesupport-knowledge.php:611
+#: includes/class-phonesupport-knowledge.php:618
+msgid "Price"
+msgstr ""
+
+#. translators: 1: min, 2: max
+#: includes/class-phonesupport-knowledge.php:611
+#, php-format
+msgid "from %1$s to %2$s"
+msgstr ""
+
+#: includes/class-phonesupport-knowledge.php:621
 msgid "Availability"
 msgstr ""
 
-#: includes/class-phonesupport-knowledge.php:311
-msgid "in stock"
-msgstr ""
-
-#: includes/class-phonesupport-knowledge.php:311
-msgid "out of stock"
-msgstr ""
-
-#: includes/class-phonesupport-knowledge.php:315
+#: includes/class-phonesupport-knowledge.php:625
 msgid "Categories"
+msgstr ""
+
+#: includes/class-phonesupport-knowledge.php:644
+msgid "Variations"
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:82
@@ -1094,6 +1258,7 @@ msgid "you@example.com"
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:122
+#: includes/class-phonesupport-widget.php:138
 msgid "Send"
 msgstr ""
 
@@ -1126,67 +1291,115 @@ msgid "Your email is used only to send this summary and is then deleted."
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:131
-msgid "Close"
+msgid "Ask to be contacted"
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:132
-msgid "Pages mentioned in the call"
+msgid "Leave your contact details"
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:134
-msgid "Find your order"
+#: includes/class-phonesupport-widget.php:133
+msgid "Write your details here, or tell them to the assistant."
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:135
-msgid "Type the order number and the email you used for the purchase."
+msgid "Phone"
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:136
-msgid "Order number"
+msgid "Email"
 msgstr ""
 
 #: includes/class-phonesupport-widget.php:137
+msgid "How can we help?"
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:139
+msgid "This is what the assistant took down. Correct it here if needed and press Send."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:140
+msgid "Thanks! Your request will be forwarded when the call ends."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:141
+msgid "Enter a phone number or an email address."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:142
+msgid "This phone number doesn't look right."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:143
+msgid "We can't take your request right now. Please use the contact details on the site."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:144
+msgid "It's too late to send a request for this call."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:145
+msgid "Your details are used only to get back to you about this request and are then deleted from our servers."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:146
+msgid "Close"
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:147
+msgid "Pages mentioned in the call"
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:149
+msgid "Find your order"
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:150
+msgid "Type the order number and the email you used for the purchase."
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:151
+msgid "Order number"
+msgstr ""
+
+#: includes/class-phonesupport-widget.php:152
 msgid "Email used for the order"
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:138
+#: includes/class-phonesupport-widget.php:153
 msgid "Check"
 msgstr ""
 
 #. translators: %s: order number
-#: includes/class-phonesupport-widget.php:140
+#: includes/class-phonesupport-widget.php:155
 #, php-format
 msgid "Order %s found: tell the assistant you are done."
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:141
+#: includes/class-phonesupport-widget.php:156
 msgid "We couldn't find an order with these details. Please check them and try again."
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:142
+#: includes/class-phonesupport-widget.php:157
 msgid "Too many attempts. Please contact the store."
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:143
+#: includes/class-phonesupport-widget.php:158
 msgid "This call has ended."
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:144
+#: includes/class-phonesupport-widget.php:159
 msgid "Used only to find your order during this call."
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:145
+#: includes/class-phonesupport-widget.php:160
 msgid "View your cart"
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:146
+#: includes/class-phonesupport-widget.php:161
 msgid "Resume the conversation"
 msgstr ""
 
-#: includes/class-phonesupport-widget.php:147
+#: includes/class-phonesupport-widget.php:162
 msgid "If you change page in this tab, the call ends. Links open in a new tab."
-msgstr ""
-
-#: phonesupport.php:67
-msgid "PhoneSupport requires WooCommerce to be active."
 msgstr ""

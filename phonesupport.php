@@ -2,11 +2,10 @@
 /**
  * Plugin Name:       PhoneSupport – AI Voice Assistant for WooCommerce
  * Plugin URI:        https://www.phonesupport.app/
- * Description:       A voice assistant that answers your store's visitors out loud about products, shipping and orders.
- * Version:           0.1.15
+ * Description:       A voice assistant that answers your visitors out loud: products, shipping and orders on WooCommerce stores, services and information on any WordPress site.
+ * Version:           0.1.17
  * Requires at least: 6.5
  * Requires PHP:      7.4
- * Requires Plugins:  woocommerce
  * Author:            Digital Innovation Studio PLT
  * Author URI:        https://innostudio.my/
  * Text Domain:       phonesupport-ai-voice-assistant-for-woocommerce
@@ -17,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PHONESUPPORT_VERSION', '0.1.15' );
+define( 'PHONESUPPORT_VERSION', '0.1.17' );
 define( 'PHONESUPPORT_FILE', __FILE__ );
 define( 'PHONESUPPORT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PHONESUPPORT_URL', plugin_dir_url( __FILE__ ) );
@@ -55,20 +54,14 @@ add_action(
 	}
 );
 
-// Traduzione italiana inclusa nel plugin (languages/), utile finché non c'è il pacchetto di translate.wordpress.org,
-// che comunque ha la precedenza perché viene caricato prima da WP_LANG_DIR.
+/** WooCommerce attivo: prodotti, ordini e carrello. Senza, il plugin legge pagine e articoli del sito. */
+function phonesupport_has_woocommerce() {
+	return class_exists( 'WooCommerce' ) && function_exists( 'wc_get_products' );
+}
+
 add_action(
 	'plugins_loaded',
 	static function () {
-		if ( ! class_exists( 'WooCommerce' ) ) {
-			add_action(
-				'admin_notices',
-				static function () {
-					echo '<div class="notice notice-error"><p>' . esc_html__( 'PhoneSupport requires WooCommerce to be active.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p></div>';
-				}
-			);
-			return;
-		}
 		PhoneSupport_Admin::init();
 		PhoneSupport_Rest::init();
 		PhoneSupport_Widget::init();

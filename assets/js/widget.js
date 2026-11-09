@@ -78,6 +78,7 @@
     '  <ul class="phonesupport__links" hidden></ul>' +
     '  <button type="button" class="phonesupport__hangup"></button>' +
     '  <button type="button" class="phonesupport__recap-open" hidden></button>' +
+    '  <button type="button" class="phonesupport__recap-open phonesupport__contact-open" hidden></button>' +
     '  <form class="phonesupport__recap" hidden novalidate>' +
     '    <p class="phonesupport__recap-title"></p>' +
     '    <p class="phonesupport__recap-hint"></p>' +
@@ -92,6 +93,17 @@
     '    <div class="phonesupport__recap-row phonesupport__order-row"><input type="text" name="number" autocomplete="off" required></div>' +
     '    <div class="phonesupport__recap-row"><input type="email" name="email" autocomplete="email" inputmode="email" required>' +
     '    <button type="submit"></button></div>' +
+    '    <p class="phonesupport__recap-msg" role="status"></p>' +
+    '    <p class="phonesupport__recap-privacy"></p>' +
+    "  </form>" +
+    '  <form class="phonesupport__recap phonesupport__contact" hidden novalidate>' +
+    '    <p class="phonesupport__recap-title"></p>' +
+    '    <p class="phonesupport__recap-hint"></p>' +
+    '    <div class="phonesupport__recap-row phonesupport__order-row"><input type="text" name="name" autocomplete="name" maxlength="100"></div>' +
+    '    <div class="phonesupport__recap-row phonesupport__order-row"><input type="tel" name="phone" autocomplete="tel" inputmode="tel" maxlength="40"></div>' +
+    '    <div class="phonesupport__recap-row phonesupport__order-row"><input type="email" name="email" autocomplete="email" inputmode="email" maxlength="254"></div>' +
+    '    <div class="phonesupport__recap-row phonesupport__order-row"><textarea name="message" rows="3" maxlength="1000"></textarea></div>' +
+    '    <div class="phonesupport__recap-row phonesupport__contact-send"><button type="submit"></button></div>' +
     '    <p class="phonesupport__recap-msg" role="status"></p>' +
     '    <p class="phonesupport__recap-privacy"></p>' +
     "  </form>" +
@@ -208,6 +220,83 @@
       })
       .catch(function () { recapError("invalid_email"); });
   });
+  // ------------------------------------------------------------------ richiesta di contatto
+  // Il visitatore scrive nome, telefono, email e motivo nel modulo, oppure li detta all'assistente (che li scrive qui
+  // per conferma). Il sito riceve la richiesta via email poco dopo la fine della chiamata.
+  var contactOpenBtn = root.querySelector(".phonesupport__contact-open");
+  var contactForm = root.querySelector(".phonesupport__contact");
+  var cName = contactForm.querySelector('input[name="name"]');
+  var cPhone = contactForm.querySelector('input[name="phone"]');
+  var cEmail = contactForm.querySelector('input[name="email"]');
+  var cMessage = contactForm.querySelector('textarea[name="message"]');
+  var contactBtn = contactForm.querySelector("button");
+  var contactMsg = contactForm.querySelector(".phonesupport__recap-msg");
+  contactOpenBtn.textContent = t.contactOpen || "";
+  contactForm.querySelector(".phonesupport__recap-title").textContent = t.contactTitle || "";
+  contactForm.querySelector(".phonesupport__recap-hint").textContent = t.contactHint || "";
+  contactForm.querySelector(".phonesupport__recap-privacy").textContent = t.contactPrivacy || "";
+  contactBtn.textContent = t.contactSend || "";
+  [[cName, t.contactName], [cPhone, t.contactPhone], [cEmail, t.contactEmail], [cMessage, t.contactMessage]].forEach(function (f) {
+    f[0].placeholder = f[1] || "";
+    f[0].setAttribute("aria-label", f[1] || "");
+  });
+  var contact = null; // { callId, token, url, ws, saved }
+
+  function contactReset() {
+    contact = null;
+    contactOpenBtn.hidden = true;
+    contactForm.hidden = true;
+    cName.value = cPhone.value = cEmail.value = cMessage.value = "";
+    contactMsg.textContent = "";
+    contactBtn.disabled = false;
+  }
+  function contactShow() {
+    if (!contact) return;
+    contactOpenBtn.hidden = true;
+    contactForm.hidden = false;
+  }
+  function contactSaved(d, source) {
+    if (!contact) return;
+    contact.saved = true;
+    contactShow();
+    cName.value = d.name || "";
+    cPhone.value = d.phone || "";
+    cEmail.value = d.email || "";
+    cMessage.value = d.message || "";
+    contactMsg.textContent = source === "voice" ? t.contactHeard || "" : t.contactSaved || "";
+  }
+  function contactError(reason) {
+    contactMsg.textContent =
+      reason === "missing_contact" ? t.contactMissing
+      : reason === "invalid_phone" ? t.contactInvalidPhone
+      : reason === "invalid_email" ? t.recapInvalid
+      : reason === "expired" ? t.contactExpired
+      : t.contactLimit;
+  }
+  contactOpenBtn.addEventListener("click", contactShow);
+  contactForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!contact) return;
+    var d = { name: cName.value.trim(), phone: cPhone.value.trim(), email: cEmail.value.trim(), message: cMessage.value.trim() };
+    if (!d.phone && !d.email) return contactError("missing_contact");
+    if (d.email && !cEmail.checkValidity()) return contactError("invalid_email");
+    if (contact.ws && contact.ws.readyState === 1) {
+      contact.ws.send(JSON.stringify({ type: "contact_request", name: d.name, phone: d.phone, email: d.email, message: d.message }));
+      return;
+    }
+    // Chiamata già terminata: il modulo si può ancora inviare per qualche minuto.
+    contactBtn.disabled = true;
+    d.callId = contact.callId;
+    d.token = contact.token;
+    fetch(contact.url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (r) {
+        if (!r.ok) return contactError(r.j && r.j.error);
+        contactSaved(r.j, "form");
+      })
+      .catch(function () { contactError("limit_reached"); })
+      .then(function () { contactBtn.disabled = false; });
+  });
   // Verifica dell'ordine (solo plugin WordPress, visitatore non collegato): numero + email li controlla il sito,
   // che poi passa all'assistente solo l'ordine corrispondente.
   var orderForm = root.querySelector(".phonesupport__order");
@@ -262,6 +351,7 @@
   });
   closeBtn.addEventListener("click", function () {
     recapReset();
+    contactReset();
     linksReset();
     if (!call) { panel.hidden = true; fab.hidden = false; setState("idle"); }
   });
@@ -440,27 +530,24 @@
     if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
     if (c.ctx) { stopPlayback(c); c.ctx.close(); }
     setState("ended", text || cfg.i18n.ended);
+    if (recap) { recap.ws = null; recapOpenBtn.hidden = true; }
+    if (contact) { contact.ws = null; contactOpenBtn.hidden = true; }
     // Link citati: il pannello resta aperto, così il visitatore può aprirli; si chiude con "Chiudi".
-    if (!linksEl.hidden) {
+    // Lo stesso se il visitatore stava compilando l'email del riepilogo o il modulo di contatto.
+    if (!linksEl.hidden || (recap && !recapForm.hidden && !recap.email) || (contact && !contactForm.hidden && !contact.saved)) {
       closeBtn.hidden = false;
-      if (recap) { recap.ws = null; recapOpenBtn.hidden = true; }
       return;
     }
-    if (recap) {
-      recap.ws = null;
-      recapOpenBtn.hidden = true;
-      // Il visitatore stava indicando l'email: il pannello resta aperto finché non la invia o lo chiude.
-      if (!recapForm.hidden && !recap.email) { closeBtn.hidden = false; return; }
-    }
     setTimeout(function () {
-      if (!call) { panel.hidden = true; fab.hidden = false; setState("idle"); recapReset(); }
-    }, recap && recap.email ? 5000 : 2500);
+      if (!call) { panel.hidden = true; fab.hidden = false; setState("idle"); recapReset(); contactReset(); }
+    }, (recap && recap.email) || (contact && contact.saved) ? 5000 : 2500);
   }
 
   async function start() {
     if (call) return;
     var c = (call = { sources: [], playAt: 0, live: false, closed: false });
     recapReset();
+    contactReset();
     linksReset();
     orderReset();
     navNote.hidden = !navNote.textContent;
@@ -552,6 +639,26 @@
               };
               recapOpenBtn.hidden = false;
             }
+            if (msg.contact && msg.contact.token) {
+              contact = {
+                callId: msg.callId,
+                token: msg.contact.token,
+                url: tk.wsUrl.replace(/^ws/, "http").replace(/\/v1\/call$/, "/v1/contact"),
+                saved: false,
+                ws: ws,
+              };
+              contactOpenBtn.hidden = false;
+            }
+            break;
+          case "phonesupport_contact_form":
+            contactShow();
+            break;
+          case "phonesupport_contact_saved":
+            contactSaved(msg, msg.source);
+            break;
+          case "phonesupport_contact_error":
+            contactShow();
+            contactError(msg.reason);
             break;
           case "phonesupport_link":
             addLink(msg.title, msg.url);

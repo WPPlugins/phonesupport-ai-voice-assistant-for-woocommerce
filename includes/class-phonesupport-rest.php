@@ -52,7 +52,7 @@ class PhoneSupport_Rest {
 			return new WP_Error( 'phonesupport_bad_origin', 'Invalid request', array( 'status' => 403 ) );
 		}
 		$status = PhoneSupport_Widget::cached_status();
-		if ( empty( $status['ordersEnabled'] ) || ! PhoneSupport_Api::is_connected() ) {
+		if ( empty( $status['ordersEnabled'] ) || ! phonesupport_has_woocommerce() || ! PhoneSupport_Api::is_connected() ) {
 			return new WP_Error( 'phonesupport_unavailable', 'Not available', array( 'status' => 404 ) );
 		}
 		$token = (string) $req->get_param( 'token' );
@@ -96,7 +96,8 @@ class PhoneSupport_Rest {
 		// mai un dato inviato dal browser.
 		$customer = null;
 		$status   = PhoneSupport_Widget::cached_status();
-		if ( ! empty( $status['ordersEnabled'] ) && get_current_user_id() > 0 ) {
+		$orders   = ! empty( $status['ordersEnabled'] ) && phonesupport_has_woocommerce();
+		if ( $orders && get_current_user_id() > 0 ) {
 			$customer = PhoneSupport_Customer::context( get_current_user_id() );
 		}
 
@@ -115,7 +116,7 @@ class PhoneSupport_Rest {
 				$lang = $json['lang'];
 			}
 		}
-		$res = PhoneSupport_Api::call_token( $customer, ! empty( $status['ordersEnabled'] ) && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang );
+		$res = PhoneSupport_Api::call_token( $customer, $orders && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang );
 		if ( is_wp_error( $res ) ) {
 			$status = (int) ( $res->get_error_data()['status'] ?? 502 );
 			// Non esponiamo al visitatore il motivo (es. credito esaurito).

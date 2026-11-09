@@ -74,6 +74,8 @@
     actions.innerHTML = "";
     msg.textContent = t.checking;
     post({ action: "phonesupport_kb_estimate" }).then(function (est) {
+      // sito senza WooCommerce: solo pagine e articoli, pochi secondi, si parte subito
+      if (est.store === false) return scan(est);
       var text = fmt(t.estimate, num(est.included), dur(est.seconds));
       if (est.products > est.max) text += " " + fmt(t.overMax, num(est.max));
       msg.textContent = text;
@@ -89,7 +91,7 @@
     button(t.stop, false, function () { stopped = true; });
     bar.hidden = false;
     bar.value = 0;
-    msg.textContent = t.pages;
+    msg.textContent = est.store === false ? t.sitePages : t.pages;
     var started = Date.now(), firstProductAt = 0;
     (function step(n) {
       if (stopped) return reset(t.stopped);

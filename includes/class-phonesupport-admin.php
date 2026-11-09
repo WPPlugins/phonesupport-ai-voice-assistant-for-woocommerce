@@ -1,6 +1,6 @@
 <?php
 /**
- * Pannello di controllo: WooCommerce → PhoneSupport.
+ * Pannello di controllo: WooCommerce → PhoneSupport, oppure Impostazioni → PhoneSupport sui siti senza WooCommerce.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -19,12 +19,21 @@ class PhoneSupport_Admin {
 		add_action( 'wp_ajax_phonesupport_kb_step', array( __CLASS__, 'ajax_kb_step' ) );
 	}
 
+	/** Chi può gestire PhoneSupport: chi gestisce il negozio, oppure gli amministratori se WooCommerce non c'è. */
+	public static function capability() {
+		return phonesupport_has_woocommerce() ? 'manage_woocommerce' : 'manage_options';
+	}
+
 	public static function menu() {
-		add_submenu_page( 'woocommerce', 'PhoneSupport', 'PhoneSupport', 'manage_woocommerce', self::SLUG, array( __CLASS__, 'render' ) );
+		if ( phonesupport_has_woocommerce() ) {
+			add_submenu_page( 'woocommerce', 'PhoneSupport', 'PhoneSupport', 'manage_woocommerce', self::SLUG, array( __CLASS__, 'render' ) );
+		} else {
+			add_options_page( 'PhoneSupport', 'PhoneSupport', 'manage_options', self::SLUG, array( __CLASS__, 'render' ) );
+		}
 	}
 
 	public static function assets( $hook ) {
-		if ( 'woocommerce_page_' . self::SLUG !== $hook ) {
+		if ( ! in_array( $hook, array( 'woocommerce_page_' . self::SLUG, 'settings_page_' . self::SLUG ), true ) ) {
 			return;
 		}
 		wp_enqueue_style( 'phonesupport-admin', PHONESUPPORT_URL . 'assets/css/admin.css', array(), phonesupport_asset_version( 'assets/css/admin.css' ) );
@@ -45,6 +54,7 @@ class PhoneSupport_Admin {
 					'stop'       => __( 'Stop', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'checking'   => __( 'Counting products…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'pages'      => __( 'Reading pages, categories and store settings…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'sitePages'  => __( 'Reading pages and posts…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					/* translators: 1: products read, 2: total products, 3: time left */
 					'progress'   => __( 'Products read: %1$s of %2$s. Time left: %3$s.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'finishing'  => __( 'Saving…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
@@ -66,9 +76,9 @@ class PhoneSupport_Admin {
 		return add_query_arg( array_merge( array( 'page' => self::SLUG ), $args ), admin_url( 'admin.php' ) );
 	}
 
-	/** Solo chi gestisce WooCommerce; il nonce è verificato da ogni handler con check_admin_referer(). */
+	/** Solo chi gestisce il negozio (o il sito); il nonce è verificato da ogni handler con check_admin_referer(). */
 	private static function guard() {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( self::capability() ) ) {
 			wp_die( esc_html__( 'Permission denied.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 403 );
 		}
 	}
@@ -95,7 +105,7 @@ class PhoneSupport_Admin {
 			'validation'            => __( 'Invalid data.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'auto_topup_consent_required' => __( 'To turn on automatic top-up, tick the authorisation box.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'unknown_pack'          => __( 'Choose a top-up.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
-			'dpa_update_required'   => __( 'To turn on email summaries, first accept the updated Data Processing Agreement (box above).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+			'dpa_update_required'   => __( 'To turn on this feature, first accept the updated Data Processing Agreement (box above).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'rate_limited'          => __( 'Too many requests, try again in a few minutes.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'not_a_pdf'             => __( 'The file is not a valid PDF.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'pdf_unreadable'        => __( 'Unable to read the PDF (damaged or password-protected file).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
@@ -160,7 +170,7 @@ class PhoneSupport_Admin {
 		PhoneSupport_Widget::cache_status( $res['tenant'] );
 		if ( ! empty( $res['trialGranted'] ) ) {
 			/* translators: %d: trial minutes */
-			self::back( sprintf( __( 'Email verified! You have %d free trial minutes: the call button is already live in your store.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), (int) $res['tenant']['trialMinutes'] ) );
+			self::back( sprintf( ( phonesupport_has_woocommerce() ? __( 'Email verified! You have %d free trial minutes: the call button is already live in your store.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Email verified! You have %d free trial minutes: the call button is already live on your site.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ), (int) $res['tenant']['trialMinutes'] ) );
 		}
 		self::back( __( 'Email verified. The free trial has already been used with this address: subscribe to get started.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) );
 	}
@@ -216,6 +226,7 @@ class PhoneSupport_Admin {
 				'recapEnabled'           => ! empty( $p['recap_enabled'] ),
 				'recapCopyToStore'       => ! empty( $p['recap_copy'] ),
 				'recapIncludeTranscript' => ! empty( $p['recap_transcript'] ),
+				'contactEnabled'         => ! empty( $p['contact_enabled'] ),
 				// Mittente visibile e indirizzo di risposta dei riepiloghi via email.
 				'storeName'              => mb_substr( wp_strip_all_tags( get_bloginfo( 'name' ) ), 0, 120 ),
 				'storeEmail'             => self::store_email(),
@@ -309,7 +320,7 @@ class PhoneSupport_Admin {
 	/** Scansione dal pannello, passo 1: quanti prodotti e quanto tempo serve (il negoziante conferma). */
 	public static function ajax_kb_estimate() {
 		check_ajax_referer( 'phonesupport_kb_ajax' );
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( self::capability() ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ), 403 );
 		}
 		$e = PhoneSupport_Knowledge::estimate();
@@ -320,7 +331,7 @@ class PhoneSupport_Admin {
 	/** Scansione dal pannello, passo 2: un blocco alla volta (nessun limite di tempo dell'hosting per i cataloghi grandi). */
 	public static function ajax_kb_step() {
 		check_ajax_referer( 'phonesupport_kb_ajax' );
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( self::capability() ) ) {
 			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ), 403 );
 		}
 		$sync_id = isset( $_POST['sync_id'] ) ? sanitize_text_field( wp_unslash( $_POST['sync_id'] ) ) : '';
@@ -352,6 +363,10 @@ class PhoneSupport_Admin {
 	}
 
 	private static function scan_notice( array $summary ) {
+		if ( ! phonesupport_has_woocommerce() ) {
+			/* translators: %d: pages and posts */
+			return sprintf( __( 'Site scanned: %d pages and posts are now available to the assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), (int) ( $summary['site']['pages'] ?? 0 ) );
+		}
 		return sprintf(
 			/* translators: 1: products, 2: pages */
 			__( 'Site scanned: %1$d products and %2$d pages are now available to the assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
@@ -460,7 +475,7 @@ class PhoneSupport_Admin {
 	}
 
 	public static function render() {
-		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+		if ( ! current_user_can( self::capability() ) ) {
 			return;
 		}
 		echo '<div class="wrap phonesupport-admin"><h1>' . esc_html__( 'PhoneSupport – AI Voice Assistant', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h1>';
@@ -518,7 +533,7 @@ class PhoneSupport_Admin {
 	}
 
 	private static function render_connect() {
-		echo '<div class="phonesupport-card"><h2>' . esc_html__( 'Connect your store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h2>';
+		echo '<div class="phonesupport-card"><h2>' . ( phonesupport_has_woocommerce() ? esc_html__( 'Connect your store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Connect your site', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</h2>';
 		echo '<p>' . esc_html__( 'Enter your email: we\'ll send you a verification code and, once verified, you get a 10-minute free trial.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
 		self::form_open( 'register' );
 		echo '<p><input type="email" name="email" class="regular-text" value="' . esc_attr( get_option( 'admin_email' ) ) . '"></p>';
@@ -758,7 +773,7 @@ class PhoneSupport_Admin {
 	private static function render_knowledge() {
 		$kb = PhoneSupport_Api::knowledge();
 		echo '<div class="phonesupport-card"><h2>' . esc_html__( 'Assistant knowledge', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h2>';
-		echo '<p class="description">' . esc_html__( 'Let the assistant read your store content so it answers consistently about products, prices, shipping and terms of sale.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '<p class="description">' . ( phonesupport_has_woocommerce() ? esc_html__( 'Let the assistant read your store content so it answers consistently about products, prices, shipping and terms of sale.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Let the assistant read your pages, posts and documents so it answers consistently about your services, prices, opening hours and terms.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
 		if ( is_wp_error( $kb ) ) {
 			echo '<p class="phonesupport-warn">' . esc_html( self::error_message( $kb ) ) . '</p></div>';
 			return;
@@ -773,7 +788,10 @@ class PhoneSupport_Admin {
 			printf(
 				'<p>%s<br><span class="description">%s</span></p>',
 				esc_html(
-					sprintf(
+					! phonesupport_has_woocommerce()
+					/* translators: %d: pages and posts */
+					? sprintf( __( '%d pages and posts', 'phonesupport-ai-voice-assistant-for-woocommerce' ), (int) $site['pages'] )
+					: sprintf(
 						/* translators: 1: products, 2: categories, 3: pages, 4: settings */
 						__( '%1$d products, %2$d categories, %3$d pages, %4$d store sheets (store, shipping, payments)', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 						(int) $site['products'],
@@ -800,7 +818,7 @@ class PhoneSupport_Admin {
 		echo '<div class="phonesupport-kb-progress" hidden><p class="phonesupport-kb-msg"></p><progress max="100" value="0" hidden></progress><p class="phonesupport-kb-actions"></p></div>';
 		echo '</div>';
 		self::form_open( 'kb_auto' );
-		echo '<p><label><input type="checkbox" name="auto" value="1" onchange="this.form.submit()" ' . checked( PhoneSupport_Knowledge::auto_enabled(), true, false ) . '> ' . esc_html__( 'Keep up to date automatically: changed products within a minute (prices, stock, new and deleted products), everything else once a day', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="auto" value="1" onchange="this.form.submit()" ' . checked( PhoneSupport_Knowledge::auto_enabled(), true, false ) . '> ' . ( phonesupport_has_woocommerce() ? esc_html__( 'Keep up to date automatically: changed products within a minute (prices, stock, new and deleted products), everything else once a day', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Keep up to date automatically: changed pages and posts within a minute, everything else once a day', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</label></p>';
 		echo '</form>';
 		if ( ! empty( $site['scannedAt'] ) ) {
 			self::form_open( 'kb_clear' );
@@ -833,7 +851,7 @@ class PhoneSupport_Admin {
 		echo '</div>';
 
 		if ( ! empty( $kb['searchable'] ) ) {
-			echo '<p class="description">' . esc_html__( 'Your catalogue is large: during calls the assistant searches products and pages when needed (it always knows the PDF instructions, shipping and policies).', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			echo '<p class="description">' . ( phonesupport_has_woocommerce() ? esc_html__( 'Your catalogue is large: during calls the assistant searches products and pages when needed (it always knows the PDF instructions, shipping and policies).', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Your site has a lot of content: during calls the assistant searches pages and posts when needed (it always knows the PDF instructions and policies).', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
 		}
 		echo '</div>';
 	}
@@ -847,7 +865,7 @@ class PhoneSupport_Admin {
 		self::form_open( 'save' );
 		echo '<table class="form-table" role="presentation">';
 
-		echo '<tr><th>' . esc_html__( 'Widget enabled', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td><label><input type="checkbox" name="enabled" value="1" ' . checked( $s['enabled'], true, false ) . '> ' . esc_html__( 'Show the call button in the store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></td></tr>';
+		echo '<tr><th>' . esc_html__( 'Widget enabled', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td><label><input type="checkbox" name="enabled" value="1" ' . checked( $s['enabled'], true, false ) . '> ' . ( phonesupport_has_woocommerce() ? esc_html__( 'Show the call button in the store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Show the call button on the site', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</label></td></tr>';
 
 		echo '<tr><th><label for="phonesupport-voice">' . esc_html__( 'Voice', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td>';
 		if ( is_wp_error( $voices ) ) {
@@ -877,12 +895,16 @@ class PhoneSupport_Admin {
 
 		echo '<tr><th><label for="phonesupport-welcome">' . esc_html__( 'Welcome message', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><input type="text" class="large-text" name="welcome_message" id="phonesupport-welcome" maxlength="500" value="' . esc_attr( $s['welcomeMessage'] ) . '" placeholder="' . esc_attr__( 'Hi! How can I help you?', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '"><p class="description">' . esc_html__( 'Leave empty to generate it automatically.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p></td></tr>';
 
-		echo '<tr><th><label for="phonesupport-prompt">' . esc_html__( 'Instructions for the assistant', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><textarea class="large-text" rows="8" maxlength="8000" name="system_prompt" id="phonesupport-prompt" placeholder="' . esc_attr__( 'You are the assistant of the store … Opening hours, shipping, returns …', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '">' . esc_textarea( $s['systemPrompt'] ) . '</textarea></td></tr>';
+		echo '<tr><th><label for="phonesupport-prompt">' . esc_html__( 'Instructions for the assistant', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><textarea class="large-text" rows="8" maxlength="8000" name="system_prompt" id="phonesupport-prompt" placeholder="' . ( phonesupport_has_woocommerce() ? esc_attr__( 'You are the assistant of the store … Opening hours, shipping, returns …', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_attr__( 'You are the assistant of … Opening hours, services, how to book …', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '">' . esc_textarea( $s['systemPrompt'] ) . '</textarea></td></tr>';
 
-		echo '<tr><th>' . esc_html__( 'Customer orders', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
-		echo '<label><input type="checkbox" name="orders_enabled" value="1" ' . checked( ! empty( $s['ordersEnabled'] ), true, false ) . '> ' . esc_html__( 'The assistant can answer customers about their orders (status, products, shipping, tracking)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label>';
-		echo '<p class="description">' . esc_html__( 'Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and the billing email in the widget (the same check as the WooCommerce order tracking form). Orders are used only for the duration of the call; addresses, emails, phone numbers and payment details are never shared. Remember to mention this in your privacy policy.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
-		echo '</td></tr>';
+		// Ordini e carrello: solo con WooCommerce. Senza, l'opzione del carrello resta com'era (se WooCommerce arriva dopo).
+		$woo = phonesupport_has_woocommerce();
+		if ( $woo ) {
+			echo '<tr><th>' . esc_html__( 'Customer orders', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
+			echo '<label><input type="checkbox" name="orders_enabled" value="1" ' . checked( ! empty( $s['ordersEnabled'] ), true, false ) . '> ' . esc_html__( 'The assistant can answer customers about their orders (status, products, shipping, tracking)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label>';
+			echo '<p class="description">' . esc_html__( 'Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and the billing email in the widget (the same check as the WooCommerce order tracking form). Orders are used only for the duration of the call; addresses, emails, phone numbers and payment details are never shared. Remember to mention this in your privacy policy.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			echo '</td></tr>';
+		}
 
 		if ( ! empty( $t['callLimits']['max'] ) ) {
 			$l   = $t['callLimits'];
@@ -917,6 +939,14 @@ class PhoneSupport_Admin {
 		}
 		echo '</fieldset></td></tr>';
 
+		echo '<tr><th>' . esc_html__( 'Contact requests', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
+		echo '<label><input type="checkbox" name="contact_enabled" value="1" ' . checked( ! empty( $s['contactEnabled'] ), true, false ) . '> ' . esc_html__( 'Let visitors leave a contact request (name, phone or email, reason)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label>';
+		echo '<p class="description">' . esc_html__( 'Useful for call-backs, quotes and appointments, and when the assistant can\'t answer. The assistant reads the details back to confirm, and the request reaches your email when the call ends; the details are then deleted from the PhoneSupport servers. Remember to mention this in your privacy policy.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		if ( ! empty( $t['contact']['needsDpaUpdate'] ) ) {
+			echo '<p class="phonesupport-warn">' . esc_html__( 'Contact requests are paused until you accept the updated Data Processing Agreement (box above).', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		}
+		echo '</td></tr>';
+
 		echo '<tr><th>' . esc_html__( 'Call recording', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td><fieldset>';
 		echo '<label><input type="checkbox" name="record_transcripts" value="1" ' . checked( ! empty( $s['recordTranscripts'] ), true, false ) . '> ' . esc_html__( 'Keep transcripts', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label><br>';
 		echo '<label><input type="checkbox" name="record_audio" value="1" ' . checked( ! empty( $s['recordAudio'] ), true, false ) . '> ' . esc_html__( 'Keep audio recordings', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label><br>';
@@ -929,10 +959,14 @@ class PhoneSupport_Admin {
 		echo '<p class="description">' . esc_html__( 'Visitors are told in the widget that the conversation is recorded and for how long. Remember to mention this in your site\'s privacy policy too. If you turn off both options, each conversation is deleted a few minutes after it ends.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
 		echo '</fieldset></td></tr>';
 
-		echo '<tr><th>' . esc_html__( 'Add to cart', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
-		echo '<label><input type="checkbox" name="cart_enabled" value="1" ' . checked( ! empty( $w['cart'] ), true, false ) . '> ' . esc_html__( 'When asked, the assistant can add products to the visitor\'s cart', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label>';
-		echo '<p class="description">' . esc_html__( 'The assistant confirms the product and quantity first, and asks which option to pick for products with variations. Visitors still review the cart and pay on their own.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
-		echo '</td></tr>';
+		if ( ! $woo ) {
+			echo '<input type="hidden" name="cart_enabled" value="' . ( empty( $w['cart'] ) ? '' : '1' ) . '">';
+		} else {
+			echo '<tr><th>' . esc_html__( 'Add to cart', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
+			echo '<label><input type="checkbox" name="cart_enabled" value="1" ' . checked( ! empty( $w['cart'] ), true, false ) . '> ' . esc_html__( 'When asked, the assistant can add products to the visitor\'s cart', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label>';
+			echo '<p class="description">' . esc_html__( 'The assistant confirms the product and quantity first, and asks which option to pick for products with variations. Visitors still review the cart and pay on their own.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			echo '</td></tr>';
+		}
 
 		echo '<tr><th>' . esc_html__( 'Button appearance', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td>';
 		echo '<select name="position"><option value="right" ' . selected( $w['position'], 'right', false ) . '>' . esc_html__( 'Bottom right', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</option><option value="left" ' . selected( $w['position'], 'left', false ) . '>' . esc_html__( 'Bottom left', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</option></select> ';
