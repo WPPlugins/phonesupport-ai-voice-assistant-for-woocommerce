@@ -24,6 +24,8 @@
       css.href = api + "/widget.css";
       document.head.appendChild(css);
       c.nonce = "";
+      // sottotitolo e riga per scrivere una parola durante la chiamata
+      c.text = true;
       var go = function () { boot(c); };
       if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     })
@@ -74,6 +76,12 @@
     '<div class="phonesupport__panel" hidden role="dialog" aria-live="polite">' +
     '  <div class="phonesupport__orb" aria-hidden="true"></div>' +
     '  <p class="phonesupport__status"></p>' +
+    '  <p class="phonesupport__caption" hidden></p>' +
+    '  <button type="button" class="phonesupport__text-open" hidden></button>' +
+    '  <form class="phonesupport__text" hidden novalidate>' +
+    '    <div class="phonesupport__recap-row"><input type="text" maxlength="200" autocomplete="off" enterkeyhint="send"><button type="submit"></button></div>' +
+    '    <p class="phonesupport__text-msg" role="status"></p>' +
+    "  </form>" +
     '  <p class="phonesupport__navnote" hidden></p>' +
     '  <ul class="phonesupport__links" hidden></ul>' +
     '  <button type="button" class="phonesupport__hangup"></button>' +
@@ -117,6 +125,53 @@
   var panel = root.querySelector(".phonesupport__panel");
   var statusEl = root.querySelector(".phonesupport__status");
   var navNote = root.querySelector(".phonesupport__navnote");
+  // ------------------------------------------------------------------ testo durante la chiamata
+  // Sottotitolo: l'ultima frase dell'assistente, da rileggere (prezzi, orari, nomi). Riga per scrivere una parola che a
+  // voce non si capisce (nomi, codici, indirizzi): arriva all'assistente nella stessa chiamata, che risponde a voce.
+  var textOn = !!cfg.text;
+  var captionEl = root.querySelector(".phonesupport__caption");
+  var textOpenBtn = root.querySelector(".phonesupport__text-open");
+  var textForm = root.querySelector(".phonesupport__text");
+  var textInput = textForm.querySelector("input");
+  var textMsg = textForm.querySelector(".phonesupport__text-msg");
+  var ti = cfg.i18n || {};
+  captionEl.setAttribute("aria-label", ti.captionLabel || "");
+  textOpenBtn.textContent = ti.textOpen || "Type here";
+  textInput.placeholder = ti.textPlaceholder || "";
+  textInput.setAttribute("aria-label", ti.textPlaceholder || ti.textOpen || "");
+  textForm.querySelector("button").textContent = ti.textSend || ti.recapSend || "Send";
+  function textReset() {
+    captionEl.hidden = true;
+    captionEl.textContent = "";
+    textOpenBtn.hidden = true;
+    textForm.hidden = true;
+    textInput.value = "";
+    textMsg.textContent = "";
+  }
+  function textShow() {
+    if (!textOn || !call) return;
+    textOpenBtn.hidden = true;
+    textForm.hidden = false;
+    try { textInput.focus({ preventScroll: true }); } catch (e) {}
+  }
+  /** testo di quello che l'assistente sta dicendo: una frase nuova sostituisce la precedente */
+  function captionAdd(c, text) {
+    if (!textOn || !text) return;
+    if (c.captionNew) { c.caption = ""; c.captionNew = false; }
+    c.caption += text;
+    captionEl.textContent = c.caption.trim();
+    captionEl.hidden = !captionEl.textContent;
+  }
+  textOpenBtn.addEventListener("click", textShow);
+  textForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var c = call;
+    var v = textInput.value.replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!v || !c || !c.live || !c.ws || c.ws.readyState !== 1) return;
+    c.ws.send(JSON.stringify({ type: "text_message", text: v }));
+    textInput.value = "";
+    textMsg.textContent = (ti.textSent || "%s").replace("%s", v);
+  });
   navNote.textContent = (cfg.i18n && cfg.i18n.navNote) || "";
   var hangupBtn = root.querySelector(".phonesupport__hangup");
   fab.querySelector("span").textContent = cfg.i18n.label;
@@ -529,6 +584,7 @@
     try { if (c.ws && c.ws.readyState <= 1) c.ws.close(1000); } catch (e) {}
     if (c.stream) c.stream.getTracks().forEach(function (t) { t.stop(); });
     if (c.ctx) { stopPlayback(c); c.ctx.close(); }
+    textReset();
     setState("ended", text || cfg.i18n.ended);
     if (recap) { recap.ws = null; recapOpenBtn.hidden = true; }
     if (contact) { contact.ws = null; contactOpenBtn.hidden = true; }
@@ -545,7 +601,8 @@
 
   async function start() {
     if (call) return;
-    var c = (call = { sources: [], playAt: 0, live: false, closed: false });
+    var c = (call = { sources: [], playAt: 0, live: false, closed: false, caption: "", captionNew: true });
+    textReset();
     recapReset();
     contactReset();
     linksReset();
@@ -576,7 +633,9 @@
       var tb = {};
       if (resumeRec) tb.resume = resumeRec.blob;
       if (/^[a-z]{2}$/.test(pageLang)) tb.lang = pageLang;
-      var tokenBody = tb.resume || tb.lang ? JSON.stringify(tb) : undefined;
+      // il widget sa mostrare la riga per scrivere: l'assistente può proporla
+      if (textOn) tb.text = true;
+      var tokenBody = tb.resume || tb.lang || tb.text ? JSON.stringify(tb) : undefined;
       var plain = tokenBody ? { "Content-Type": "text/plain" } : {};
       if (cfg.nonce) {
         res = await fetch(cfg.tokenUrl, { method: "POST", credentials: "same-origin", headers: Object.assign({ "X-WP-Nonce": cfg.nonce }, plain), body: tokenBody });
@@ -612,20 +671,25 @@
           case "ready_to_start_conversation":
           case "conversation_created":
             c.live = true;
+            if (textOn && textForm.hidden) textOpenBtn.hidden = false;
             setState("listening", cfg.i18n.listening);
             break;
           case "audio_chunk":
             if (msg.audio) playChunk(c, msg.audio);
+            if (typeof msg.text === "string") captionAdd(c, msg.text);
             break;
           case "assistant_started_speaking":
+            c.captionNew = true;
             setState("speaking", cfg.i18n.speaking);
             break;
           case "assistant_finished_speaking":
+            c.captionNew = true;
             setState("listening", cfg.i18n.listening);
             break;
           case "user_started_speaking":
           case "interrupted_response":
             stopPlayback(c); // l'utente interrompe l'assistente
+            c.captionNew = true;
             setState("listening", cfg.i18n.listening);
             break;
           case "phonesupport_call":
@@ -649,6 +713,9 @@
               };
               contactOpenBtn.hidden = false;
             }
+            break;
+          case "phonesupport_text_form":
+            textShow();
             break;
           case "phonesupport_contact_form":
             contactShow();

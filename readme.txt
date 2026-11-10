@@ -4,7 +4,7 @@ Tags: voice assistant, ai, customer support, woocommerce, chatbot
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.17
+Stable tag: 0.1.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -32,6 +32,10 @@ On WooCommerce stores, PhoneSupport also:
 * **Answers about orders.** Optionally, customers can ask where their order is. Signed-in customers: their last 10 orders. Other visitors: one order, after they type its number and billing email in the widget (the same check as the WooCommerce order tracking form). The assistant tells them the status, products, shipping method and tracking number (from Shipment Tracking, Advanced Shipment Tracking or AfterShip). Orders are used only for the duration of the call, and addresses, emails, phone numbers and payment details are never shared.
 * **Adds products to the cart by voice.** When a visitor asks, the assistant confirms the product and quantity, asks which size or colour for products with variations, and adds it to their cart. Visitors still review the cart and pay on their own. You can turn it off in the settings.
 * **Is compatible with High-Performance Order Storage (HPOS).**
+
+= When a word is hard to catch =
+
+During the call, the assistant's last sentence stays written in the widget, so visitors can read again a price, an opening time or a name. And when a word is hard to say or hear (a surname, an order number, a product code, an address), visitors can type it in the "Type here" line: the assistant reads it and keeps answering out loud, in the same call. If the assistant isn't sure it understood a name or a code, it opens the line by itself.
 
 = Contact requests =
 
@@ -131,6 +135,12 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.20 =
+* New: during the call the assistant's last sentence stays written in the widget, and visitors can type a word that is hard to catch by voice (a name, an order number, a code) in the "Type here" line. The assistant opens the line by itself when it isn't sure it understood.
+
+= 0.1.19 =
+* The written chat of version 0.1.18 (direct download only) has been removed while we rework it: the widget is voice only again.
 
 = 0.1.17 =
 * Contact requests: a form in the widget where visitors write their details (or check what the assistant took down). It can still be sent for a few minutes after the call.

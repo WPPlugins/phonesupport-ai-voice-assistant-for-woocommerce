@@ -76,3 +76,17 @@
 }
 .phonesupport__links a:hover { background: #e5e7eb; }
 .phonesupport__links a:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }
+
+/* testo durante la chiamata: ultima frase dell'assistente e riga per scrivere una parola */
+.phonesupport__caption {
+  margin: -6px 0 12px; padding: 8px 10px; border-radius: 10px; background: #f1f5f9; color: #111;
+  font-size: 14px; line-height: 1.4; text-align: left; max-height: 7.2em; overflow-y: auto;
+}
+.phonesupport__text-open {
+  display: block; margin: -4px auto 12px; padding: 4px 8px; border: 0; background: none; cursor: pointer;
+  color: var(--phonesupport-color); font-size: 13px; font-weight: 600; text-decoration: underline;
+}
+.phonesupport__text { margin: 0 0 12px; text-align: left; }
+.phonesupport__text-msg { margin: 6px 0 0; font-size: 12px; color: #555; min-height: 0; }
+.phonesupport__text-msg:empty { display: none; }
+.phonesupport__text-open:focus-visible { outline: 2px solid var(--phonesupport-color); outline-offset: 2px; }

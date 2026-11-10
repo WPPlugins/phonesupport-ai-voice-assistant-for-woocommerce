@@ -103,6 +103,9 @@ class PhoneSupport_Widget {
 				// Aggiunta al carrello a voce (Store API di WooCommerce sul carrello di questo browser).
 				'storeApi'  => self::cart_enabled() ? esc_url_raw( rest_url( 'wc/store/v1/' ) ) : '',
 				'cartUrl'   => self::cart_enabled() ? esc_url_raw( wc_get_cart_url() ) : '',
+				// Testo durante la chiamata: l'ultima frase dell'assistente resta scritta e il visitatore può scrivere
+				// una parola che a voce non si capisce (nomi, codici, indirizzi).
+				'text'      => true,
 				'i18n'     => array(
 					'label'      => $o['label'] ? $o['label'] : __( 'Talk to us', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'connecting' => __( 'Connecting…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
@@ -160,6 +163,12 @@ class PhoneSupport_Widget {
 					'cartView'      => __( 'View your cart', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'resume'        => __( 'Resume the conversation', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'navNote'       => __( 'If you change page in this tab, the call ends. Links open in a new tab.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'textOpen'        => __( 'Type here', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'textPlaceholder' => __( 'Name, code, address…', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'textSend'        => __( 'Send', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					/* translators: %s: the word or phrase the visitor typed */
+					'textSent'        => __( 'Sent to the assistant: “%s”', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'captionLabel'    => __( 'What the assistant just said', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 				),
 			)
 		);

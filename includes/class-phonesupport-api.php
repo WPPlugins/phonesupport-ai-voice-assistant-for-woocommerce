@@ -217,6 +217,8 @@ class PhoneSupport_Api {
 		if ( $cart ) {
 			$body['cart'] = true;
 		}
+		// Il widget di questa versione mostra la riga per scrivere una parola: l'assistente può proporla.
+		$body['text'] = true;
 		// Sito senza WooCommerce: l'assistente parla del sito, non di un negozio, e non ha ordini né carrello.
 		if ( ! phonesupport_has_woocommerce() ) {
 			$body['store'] = false;

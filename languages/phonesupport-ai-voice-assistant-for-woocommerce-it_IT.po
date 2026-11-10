@@ -571,7 +571,7 @@ msgid "Bottom left"
 msgstr "In basso a sinistra"
 
 #: includes/class-phonesupport-admin.php:973
-#: includes/class-phonesupport-widget.php:107
+#: includes/class-phonesupport-widget.php:110
 msgid "Talk to us"
 msgstr "Parla con noi"
 
@@ -709,7 +709,7 @@ msgid "(untitled)"
 msgstr "(senza titolo)"
 
 #: includes/class-phonesupport-knowledge.php:314
-#: includes/class-phonesupport-widget.php:134
+#: includes/class-phonesupport-widget.php:137
 msgid "Name"
 msgstr "Nome"
 
@@ -808,35 +808,35 @@ msgstr "La conversazione viene registrata e conservata per %d giorni per gestire
 msgid "The conversation is not recorded."
 msgstr "La conversazione non viene registrata."
 
-#: includes/class-phonesupport-widget.php:108
+#: includes/class-phonesupport-widget.php:111
 msgid "Connecting…"
 msgstr "Connessione…"
 
-#: includes/class-phonesupport-widget.php:109
+#: includes/class-phonesupport-widget.php:112
 msgid "Listening…"
 msgstr "Ti ascolto…"
 
-#: includes/class-phonesupport-widget.php:110
+#: includes/class-phonesupport-widget.php:113
 msgid "Speaking…"
 msgstr "Sta parlando…"
 
-#: includes/class-phonesupport-widget.php:111
+#: includes/class-phonesupport-widget.php:114
 msgid "End"
 msgstr "Termina"
 
-#: includes/class-phonesupport-widget.php:112
+#: includes/class-phonesupport-widget.php:115
 msgid "Call ended"
 msgstr "Chiamata terminata"
 
-#: includes/class-phonesupport-widget.php:113
+#: includes/class-phonesupport-widget.php:116
 msgid "Allow microphone access to talk to the assistant."
 msgstr "Consenti l’accesso al microfono per parlare con l’assistente."
 
-#: includes/class-phonesupport-widget.php:114
+#: includes/class-phonesupport-widget.php:117
 msgid "The assistant isn't available right now. Please try again later."
 msgstr "Assistente non disponibile al momento. Riprova più tardi."
 
-#: includes/class-phonesupport-widget.php:116
+#: includes/class-phonesupport-widget.php:119
 msgid "Privacy"
 msgstr "Privacy"
 
@@ -885,56 +885,57 @@ msgstr "Il visitatore sceglie se scrivere l’indirizzo nel widget o dettarlo al
 msgid "Email summaries are paused until you accept the updated Data Processing Agreement (box above)."
 msgstr "Il riepilogo via email è sospeso finché non accetti l’Accordo sul trattamento dei dati aggiornato (riquadro in alto)."
 
-#: includes/class-phonesupport-widget.php:118
+#: includes/class-phonesupport-widget.php:121
 msgid "Email me a summary"
 msgstr "Ricevi il riepilogo via email"
 
-#: includes/class-phonesupport-widget.php:119
+#: includes/class-phonesupport-widget.php:122
 msgid "Get the summary by email"
 msgstr "Ricevi il riepilogo via email"
 
-#: includes/class-phonesupport-widget.php:120
+#: includes/class-phonesupport-widget.php:123
 msgid "Type your email here, or say it to the assistant."
 msgstr "Scrivi qui la tua email, oppure dettala all’assistente."
 
-#: includes/class-phonesupport-widget.php:121
+#: includes/class-phonesupport-widget.php:124
 msgid "you@example.com"
 msgstr "nome@esempio.it"
 
-#: includes/class-phonesupport-widget.php:122
-#: includes/class-phonesupport-widget.php:138
+#: includes/class-phonesupport-widget.php:125
+#: includes/class-phonesupport-widget.php:141
+#: includes/class-phonesupport-widget.php:168
 msgid "Send"
 msgstr "Invia"
 
 #. translators: %s: email address
-#: includes/class-phonesupport-widget.php:124
+#: includes/class-phonesupport-widget.php:127
 #, php-format
 msgid "The assistant heard %s. Correct it here if needed."
 msgstr "L’assistente ha capito %s. Se serve, correggila qui."
 
 #. translators: %s: email address
-#: includes/class-phonesupport-widget.php:126
+#: includes/class-phonesupport-widget.php:129
 #, php-format
 msgid "The summary will be sent to %s when the call ends."
 msgstr "Il riepilogo arriverà a %s a fine chiamata."
 
-#: includes/class-phonesupport-widget.php:127
+#: includes/class-phonesupport-widget.php:130
 msgid "This email address doesn't look right."
 msgstr "Questo indirizzo email non sembra corretto."
 
-#: includes/class-phonesupport-widget.php:128
+#: includes/class-phonesupport-widget.php:131
 msgid "We can't send more summaries to this address right now. Please try again later."
 msgstr "Al momento non possiamo inviare altri riepiloghi a questo indirizzo. Riprova più tardi."
 
-#: includes/class-phonesupport-widget.php:129
+#: includes/class-phonesupport-widget.php:132
 msgid "It's too late to ask for the summary of this call."
 msgstr "È troppo tardi per chiedere il riepilogo di questa chiamata."
 
-#: includes/class-phonesupport-widget.php:130
+#: includes/class-phonesupport-widget.php:133
 msgid "Your email is used only to send this summary and is then deleted."
 msgstr "La tua email serve solo per inviarti questo riepilogo e poi viene cancellata."
 
-#: includes/class-phonesupport-widget.php:146
+#: includes/class-phonesupport-widget.php:149
 msgid "Close"
 msgstr "Chiudi"
 
@@ -948,7 +949,7 @@ msgstr "%1$d prodotti, %2$d categorie, %3$d pagine, %4$d schede (negozio, spediz
 msgid "Products"
 msgstr "Prodotti"
 
-#: includes/class-phonesupport-widget.php:147
+#: includes/class-phonesupport-widget.php:150
 msgid "Pages mentioned in the call"
 msgstr "Pagine citate nella chiamata"
 
@@ -1108,45 +1109,45 @@ msgstr "Annuale – %s/anno (2 mesi gratis)"
 msgid "Send me product news and offers by email (optional). I can unsubscribe at any time."
 msgstr "Inviatemi novità e offerte via email (facoltativo). Posso disiscrivermi quando voglio."
 
-#: includes/class-phonesupport-widget.php:149
+#: includes/class-phonesupport-widget.php:152
 msgid "Find your order"
 msgstr "Trova il tuo ordine"
 
-#: includes/class-phonesupport-widget.php:150
+#: includes/class-phonesupport-widget.php:153
 msgid "Type the order number and the email you used for the purchase."
 msgstr "Scrivi il numero d’ordine e l’email che hai usato per l’acquisto."
 
-#: includes/class-phonesupport-widget.php:151
+#: includes/class-phonesupport-widget.php:154
 msgid "Order number"
 msgstr "Numero d’ordine"
 
-#: includes/class-phonesupport-widget.php:152
+#: includes/class-phonesupport-widget.php:155
 msgid "Email used for the order"
 msgstr "Email usata per l’ordine"
 
-#: includes/class-phonesupport-widget.php:153
+#: includes/class-phonesupport-widget.php:156
 msgid "Check"
 msgstr "Verifica"
 
 #. translators: %s: order number
-#: includes/class-phonesupport-widget.php:155
+#: includes/class-phonesupport-widget.php:158
 #, php-format
 msgid "Order %s found: tell the assistant you are done."
 msgstr "Ordine %s trovato: di’ all’assistente che hai fatto."
 
-#: includes/class-phonesupport-widget.php:156
+#: includes/class-phonesupport-widget.php:159
 msgid "We couldn't find an order with these details. Please check them and try again."
 msgstr "Non troviamo un ordine con questi dati. Controllali e riprova."
 
-#: includes/class-phonesupport-widget.php:157
+#: includes/class-phonesupport-widget.php:160
 msgid "Too many attempts. Please contact the store."
 msgstr "Troppi tentativi. Contatta il negozio."
 
-#: includes/class-phonesupport-widget.php:158
+#: includes/class-phonesupport-widget.php:161
 msgid "This call has ended."
 msgstr "Questa chiamata è terminata."
 
-#: includes/class-phonesupport-widget.php:159
+#: includes/class-phonesupport-widget.php:162
 msgid "Used only to find your order during this call."
 msgstr "Usati solo per trovare il tuo ordine durante questa chiamata."
 
@@ -1162,15 +1163,15 @@ msgstr "Su richiesta, l’assistente può aggiungere prodotti al carrello del vi
 msgid "The assistant confirms the product and quantity first, and asks which option to pick for products with variations. Visitors still review the cart and pay on their own."
 msgstr "L’assistente conferma prima prodotto e quantità e, per i prodotti con varianti, chiede quale opzione scegliere. Il visitatore controlla il carrello e paga in autonomia."
 
-#: includes/class-phonesupport-widget.php:160
+#: includes/class-phonesupport-widget.php:163
 msgid "View your cart"
 msgstr "Vedi il carrello"
 
-#: includes/class-phonesupport-widget.php:162
+#: includes/class-phonesupport-widget.php:165
 msgid "If you change page in this tab, the call ends. Links open in a new tab."
 msgstr "Se cambi pagina in questa scheda la chiamata si interrompe. I link si aprono in una nuova scheda."
 
-#: includes/class-phonesupport-widget.php:161
+#: includes/class-phonesupport-widget.php:164
 msgid "Resume the conversation"
 msgstr "Riprendi la conversazione"
 
@@ -1351,54 +1352,72 @@ msgstr "Le richieste di contatto sono sospese finché non accetti l’Accordo su
 msgid "Site details"
 msgstr "Dati del sito"
 
-#: includes/class-phonesupport-widget.php:131
+#: includes/class-phonesupport-widget.php:134
 msgid "Ask to be contacted"
 msgstr "Chiedi di essere ricontattato"
 
-#: includes/class-phonesupport-widget.php:132
+#: includes/class-phonesupport-widget.php:135
 msgid "Leave your contact details"
 msgstr "Lascia i tuoi recapiti"
 
-#: includes/class-phonesupport-widget.php:133
+#: includes/class-phonesupport-widget.php:136
 msgid "Write your details here, or tell them to the assistant."
 msgstr "Scrivi qui i tuoi dati, oppure dilli all’assistente."
 
-#: includes/class-phonesupport-widget.php:135
+#: includes/class-phonesupport-widget.php:138
 msgid "Phone"
 msgstr "Telefono"
 
-#: includes/class-phonesupport-widget.php:136
+#: includes/class-phonesupport-widget.php:139
 msgid "Email"
 msgstr "Email"
 
-#: includes/class-phonesupport-widget.php:137
+#: includes/class-phonesupport-widget.php:140
 msgid "How can we help?"
 msgstr "Come possiamo aiutarti?"
 
-#: includes/class-phonesupport-widget.php:139
+#: includes/class-phonesupport-widget.php:142
 msgid "This is what the assistant took down. Correct it here if needed and press Send."
 msgstr "Ecco cosa ha capito l’assistente. Se serve, correggi qui e premi Invia."
 
-#: includes/class-phonesupport-widget.php:140
+#: includes/class-phonesupport-widget.php:143
 msgid "Thanks! Your request will be forwarded when the call ends."
 msgstr "Grazie! La tua richiesta sarà inoltrata a fine chiamata."
 
-#: includes/class-phonesupport-widget.php:141
+#: includes/class-phonesupport-widget.php:144
 msgid "Enter a phone number or an email address."
 msgstr "Indica un numero di telefono o un indirizzo email."
 
-#: includes/class-phonesupport-widget.php:142
+#: includes/class-phonesupport-widget.php:145
 msgid "This phone number doesn't look right."
 msgstr "Questo numero di telefono non sembra corretto."
 
-#: includes/class-phonesupport-widget.php:143
+#: includes/class-phonesupport-widget.php:146
 msgid "We can't take your request right now. Please use the contact details on the site."
 msgstr "Al momento non possiamo ricevere la tua richiesta. Usa i contatti indicati sul sito."
 
-#: includes/class-phonesupport-widget.php:144
+#: includes/class-phonesupport-widget.php:147
 msgid "It's too late to send a request for this call."
 msgstr "È troppo tardi per inviare una richiesta per questa chiamata."
 
-#: includes/class-phonesupport-widget.php:145
+#: includes/class-phonesupport-widget.php:148
 msgid "Your details are used only to get back to you about this request and are then deleted from our servers."
 msgstr "I tuoi dati servono solo per ricontattarti su questa richiesta e poi vengono cancellati dai nostri server."
+
+#: includes/class-phonesupport-widget.php:166
+msgid "Type here"
+msgstr "Scrivi qui"
+
+#: includes/class-phonesupport-widget.php:167
+msgid "Name, code, address…"
+msgstr "Nome, codice, indirizzo…"
+
+#. translators: %s: the word or phrase the visitor typed
+#: includes/class-phonesupport-widget.php:170
+#, php-format
+msgid "Sent to the assistant: “%s”"
+msgstr "Inviato all’assistente: “%s”"
+
+#: includes/class-phonesupport-widget.php:171
+msgid "What the assistant just said"
+msgstr "L’ultima frase dell’assistente"
