@@ -538,7 +538,7 @@ class PhoneSupport_Admin {
 
 	private static function render_connect() {
 		echo '<div class="phonesupport-card"><h2>' . ( phonesupport_has_woocommerce() ? esc_html__( 'Connect your store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Connect your site', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</h2>';
-		echo '<p>' . esc_html__( 'Enter your email: we\'ll send you a verification code and, once verified, you can start a 14-day free trial.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '<p>' . esc_html__( 'Enter your email: we\'ll send you a verification code and, once verified, you can start the free trial.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
 		self::form_open( 'register' );
 		echo '<p><input type="email" name="email" class="regular-text" value="' . esc_attr( get_option( 'admin_email' ) ) . '"></p>';
 		echo '<details><summary>' . esc_html__( 'Already have an API key?', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</summary><p><input type="text" name="license_key" class="regular-text" placeholder="ps_live_…"></p></details>';

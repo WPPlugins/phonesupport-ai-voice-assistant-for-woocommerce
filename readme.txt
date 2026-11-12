@@ -4,7 +4,7 @@ Tags: voice assistant, ai, customer support, woocommerce, chatbot
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.21
+Stable tag: 0.1.22
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -57,7 +57,7 @@ Visitors are always told that they are talking to an AI assistant and whether th
 
 PhoneSupport is a hosted service. The plugin is free; the conversation time is provided by the PhoneSupport service:
 
-* **Free trial:** 14 days with 60 minutes of conversation. A card is required, but nothing is charged if you cancel before the trial ends.
+* **Free trial:** 15 days with 50 minutes of conversation. A card is required, but nothing is charged if you cancel before the trial ends.
 * **Subscription:** $29.90 a month, or $299 a year (2 months free), with 100 minutes included every month. Stores in the EU pay the same amounts in euro.
 * **Top-ups:** 100 minutes $19.90, 200 minutes $29.90, 1000 minutes $129.90. Top-up minutes never expire and are used while the subscription is active.
 
@@ -69,7 +69,7 @@ Payments are handled by Stripe. When the minutes run out, the button hides itsel
 
 1. Install and activate the plugin.
 2. Go to **WooCommerce → PhoneSupport** (or **Settings → PhoneSupport** on sites without WooCommerce), enter your email, accept the Terms of Service and the Data Processing Agreement, and click **Activate PhoneSupport**.
-3. Enter the 6-digit code we email you, then start the 14-day free trial: the call button appears on your site.
+3. Enter the 6-digit code we email you, then start the 15-day free trial: the call button appears on your site.
 4. Pick a voice, click **Scan site** and, if you like, upload PDFs with your instructions.
 
 == Frequently Asked Questions ==
@@ -135,6 +135,9 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.22 =
+* The free trial is now 15 days with 50 minutes of conversation.
 
 = 0.1.21 =
 * New: a 14-day free trial with 60 minutes of conversation replaces the 10 free minutes. A card is required and nothing is charged if you cancel before the trial ends.

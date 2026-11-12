@@ -1419,10 +1419,6 @@ msgstr "L’ultima frase dell’assistente"
 msgid "Email verified! Start the %d-day free trial below to switch on the call button."
 msgstr "Email verificata! Attiva qui sotto la prova gratuita di %d giorni per accendere il pulsante di chiamata."
 
-#: includes/class-phonesupport-admin.php:541
-msgid "Enter your email: we'll send you a verification code and, once verified, you can start a 14-day free trial."
-msgstr "Inserisci la tua email: ti mandiamo un codice di verifica e, dopo la verifica, puoi attivare la prova gratuita di 14 giorni."
-
 #. translators: %s: email address
 #: includes/class-phonesupport-admin.php:591
 #, php-format
@@ -1478,3 +1474,7 @@ msgstr "Il widget è spento: attiva la prova gratuita (riquadro Abbonamento) per
 #: includes/class-phonesupport-widget.php:118
 msgid "All lines are busy right now. Please try again in a minute."
 msgstr "Tutte le linee sono occupate. Riprova tra un minuto."
+
+#: includes/class-phonesupport-admin.php:541
+msgid "Enter your email: we'll send you a verification code and, once verified, you can start the free trial."
+msgstr "Inserisci la tua email: ti mandiamo un codice di verifica e, dopo la verifica, puoi attivare la prova gratuita."
