@@ -642,6 +642,8 @@
         if (res.status === 403) res = null;
       }
       if (!res) res = await fetch(cfg.tokenUrl, { method: "POST", credentials: "omit", headers: plain, body: tokenBody });
+      // 429: tutte le linee del servizio occupate (o troppe chiamate da questo visitatore)
+      if (res.status === 429) return cleanup(cfg.i18n.busy || cfg.i18n.error);
       if (!res.ok) throw new Error("token " + res.status);
       var tk = await res.json();
       if (c.closed) return;

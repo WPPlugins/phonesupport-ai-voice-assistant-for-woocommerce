@@ -172,6 +172,10 @@ class PhoneSupport_Admin {
 			/* translators: %d: trial minutes */
 			self::back( sprintf( ( phonesupport_has_woocommerce() ? __( 'Email verified! You have %d free trial minutes: the call button is already live in your store.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Email verified! You have %d free trial minutes: the call button is already live on your site.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ), (int) $res['tenant']['trialMinutes'] ) );
 		}
+		if ( ! empty( $res['tenant']['subscription']['trial']['eligible'] ) ) {
+			/* translators: %d: trial days */
+			self::back( sprintf( __( 'Email verified! Start the %d-day free trial below to switch on the call button.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), (int) $res['tenant']['subscription']['trial']['days'] ) );
+		}
 		self::back( __( 'Email verified. The free trial has already been used with this address: subscribe to get started.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) );
 	}
 
@@ -534,7 +538,7 @@ class PhoneSupport_Admin {
 
 	private static function render_connect() {
 		echo '<div class="phonesupport-card"><h2>' . ( phonesupport_has_woocommerce() ? esc_html__( 'Connect your store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Connect your site', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</h2>';
-		echo '<p>' . esc_html__( 'Enter your email: we\'ll send you a verification code and, once verified, you get a 10-minute free trial.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '<p>' . esc_html__( 'Enter your email: we\'ll send you a verification code and, once verified, you can start a 14-day free trial.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
 		self::form_open( 'register' );
 		echo '<p><input type="email" name="email" class="regular-text" value="' . esc_attr( get_option( 'admin_email' ) ) . '"></p>';
 		echo '<details><summary>' . esc_html__( 'Already have an API key?', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</summary><p><input type="text" name="license_key" class="regular-text" placeholder="ps_live_…"></p></details>';
@@ -584,7 +588,7 @@ class PhoneSupport_Admin {
 	private static function render_verify( array $t ) {
 		echo '<div class="phonesupport-card"><h2>' . esc_html__( 'Verify your email', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h2>';
 		/* translators: %s: email address */
-		echo '<p>' . wp_kses( sprintf( __( 'We sent a 6-digit code to <strong>%s</strong>. Enter it below to activate your free trial minutes.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), esc_html( $t['email'] ) ), array( 'strong' => array() ) ) . '</p>';
+		echo '<p>' . wp_kses( sprintf( __( 'We sent a 6-digit code to <strong>%s</strong>. Enter it below to continue.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), esc_html( $t['email'] ) ), array( 'strong' => array() ) ) . '</p>';
 		self::form_open( 'verify' );
 		echo '<p><input type="text" name="code" class="phonesupport-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" maxlength="7" required placeholder="000000"></p>';
 		submit_button( __( 'Verify', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 'primary', 'submit', false );
@@ -655,8 +659,15 @@ class PhoneSupport_Admin {
 
 		// Abbonamento
 		echo '<div class="phonesupport-card"><h2>' . esc_html__( 'Subscription', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h2>';
+		$yearly_amount = 0;
+		foreach ( (array) ( $sub['plans'] ?? array() ) as $plan ) {
+			if ( 'yearly' === ( $plan['id'] ?? '' ) ) {
+				$yearly_amount = (int) $plan['amount'];
+			}
+		}
 		if ( $active ) {
-			echo '<p class="phonesupport-status phonesupport-ok">' . esc_html__( 'Active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			$trialing = 'trialing' === ( $sub['status'] ?? '' );
+			echo '<p class="phonesupport-status phonesupport-ok">' . esc_html( $trialing ? __( 'Free trial', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
 			if ( ! empty( $sub['interval'] ) ) {
 				echo '<p>' . esc_html( 'year' === $sub['interval'] ? __( 'Yearly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Monthly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
 			}
@@ -666,6 +677,16 @@ class PhoneSupport_Admin {
 				/* translators: %s: date */
 				echo '<p>' . wp_kses( sprintf( __( 'Cancelled: active until <strong>%s</strong>, then it won\'t renew.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), $until ), array( 'strong' => array() ) ) . '</p>';
 				echo '<p class="description">' . esc_html__( 'You can use the included minutes until then. Changed your mind? Resume it from "Manage subscription and invoices".', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			} elseif ( $trialing && ! empty( $sub['currentPeriodEnd'] ) ) {
+				$is_year = 'year' === ( $sub['interval'] ?? '' ) && $yearly_amount;
+				echo '<p>' . esc_html(
+					sprintf(
+						/* translators: 1: date, 2: price */
+						$is_year ? __( 'The trial ends on %1$s: after that %2$s/year, unless you cancel.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'The trial ends on %1$s: after that %2$s/month, unless you cancel.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						wp_date( get_option( 'date_format' ), strtotime( $sub['currentPeriodEnd'] ) ),
+						self::euro( $is_year ? $yearly_amount : $sub['amount'] )
+					)
+				) . '</p>';
 			} elseif ( ! empty( $sub['currentPeriodEnd'] ) ) {
 				printf(
 					'<p>%s <strong>%s</strong></p>',
@@ -689,11 +710,50 @@ class PhoneSupport_Admin {
 					)
 				)
 			);
+			$trial = ! empty( $sub['trial']['eligible'] ) && (int) ( $sub['trial']['days'] ?? 0 ) > 0 ? $sub['trial'] : null;
+			if ( $trial ) {
+				echo '<p>' . esc_html(
+					sprintf(
+						/* translators: 1: trial days, 2: trial minutes, 3: date of the first charge */
+						__( 'Try it free for %1$d days with %2$d minutes of conversation. A card is required, but nothing is charged until %3$s: cancel any time before then from "Manage subscription and invoices".', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						(int) $trial['days'],
+						(int) $trial['minutes'],
+						wp_date( get_option( 'date_format' ), time() + (int) $trial['days'] * DAY_IN_SECONDS )
+					)
+				) . '</p>';
+			}
+			if ( ! empty( $sub['offer']['percentOff'] ) ) {
+				$offer = $sub['offer'];
+				$text  = isset( $offer['remaining'], $offer['total'] )
+					? sprintf(
+						/* translators: 1: discount percentage, 2: months, 3: places left, 4: total places */
+						__( 'Launch offer: %1$d%% off for the first %2$d months. %3$d of %4$d places left.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						(int) $offer['percentOff'],
+						(int) ( $offer['months'] ?? 12 ),
+						(int) $offer['remaining'],
+						(int) $offer['total']
+					)
+					: sprintf(
+						/* translators: 1: discount percentage, 2: months */
+						__( 'Launch offer: %1$d%% off for the first %2$d months.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						(int) $offer['percentOff'],
+						(int) ( $offer['months'] ?? 12 )
+					);
+				echo '<p class="phonesupport-offer"><strong>' . esc_html( $text ) . '</strong></p>';
+			}
 			echo '<div class="phonesupport-packs">';
 			self::form_open( 'checkout' );
 			echo '<input type="hidden" name="kind" value="subscription"><input type="hidden" name="plan" value="monthly">';
-			/* translators: %s: price */
-			submit_button( sprintf( __( 'Monthly – %s/month', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $sub['amount'] ) ), 'primary', 'submit', false );
+			submit_button(
+				$trial
+					/* translators: 1: trial days, 2: price */
+					? sprintf( __( 'Start the %1$d-day free trial – then %2$s/month', 'phonesupport-ai-voice-assistant-for-woocommerce' ), (int) $trial['days'], self::euro( $sub['amount'] ) )
+					/* translators: %s: price */
+					: sprintf( __( 'Monthly – %s/month', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $sub['amount'] ) ),
+				'primary',
+				'submit',
+				false
+			);
 			echo '</form>';
 			foreach ( (array) ( $sub['plans'] ?? array() ) as $plan ) {
 				if ( 'yearly' !== ( $plan['id'] ?? '' ) || empty( $plan['available'] ) ) {
@@ -701,8 +761,16 @@ class PhoneSupport_Admin {
 				}
 				self::form_open( 'checkout' );
 				echo '<input type="hidden" name="kind" value="subscription"><input type="hidden" name="plan" value="yearly">';
-				/* translators: %s: price */
-				submit_button( sprintf( __( 'Yearly – %s/year (2 months free)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $plan['amount'] ) ), 'secondary', 'submit', false );
+				submit_button(
+					$trial
+						/* translators: %s: price */
+						? sprintf( __( 'Free trial – then %s/year (2 months free)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $plan['amount'] ) )
+						/* translators: %s: price */
+						: sprintf( __( 'Yearly – %s/year (2 months free)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $plan['amount'] ) ),
+					'secondary',
+					'submit',
+					false
+				);
 				echo '</form>';
 			}
 			echo '</div>';
@@ -758,6 +826,7 @@ class PhoneSupport_Admin {
 		if ( ! $t['canCall'] ) {
 			$reasons = array(
 				'trial_ended'        => __( 'The widget is hidden: the free trial has ended. Subscribe to continue.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+				'trial_not_started'  => __( 'The widget is off: start the free trial (Subscription box) to switch it on.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 				'no_subscription'    => __( 'The widget is hidden: an active subscription is required.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 				'no_credit'          => __( 'The widget is hidden: no minutes left. Buy a top-up or wait for the renewal.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 				'disabled'           => __( 'The widget is turned off in the settings.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),

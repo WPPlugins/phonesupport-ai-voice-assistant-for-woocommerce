@@ -115,6 +115,7 @@ class PhoneSupport_Widget {
 					'ended'      => __( 'Call ended', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'micDenied'  => __( 'Allow microphone access to talk to the assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'error'      => __( 'The assistant isn\'t available right now. Please try again later.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'busy'       => __( 'All lines are busy right now. Please try again in a minute.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'aiNotice'   => $notice,
 					'privacyLink'=> __( 'Privacy', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					// Riepilogo via email (usati solo se il negozio l'ha attivato).

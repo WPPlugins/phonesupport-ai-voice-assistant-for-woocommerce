@@ -35,3 +35,4 @@
 .phonesupport-admin .phonesupport-kb-progress { max-width: 520px; }
 .phonesupport-admin .phonesupport-kb-progress progress { width: 100%; height: 14px; }
 .phonesupport-admin #phonesupport-kb-scan form { display: inline-block; }
+.phonesupport-admin .phonesupport-offer { background: #fef3c7; color: #78350f; padding: 8px 12px; border-radius: 6px; }
