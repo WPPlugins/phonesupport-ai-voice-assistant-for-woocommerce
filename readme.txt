@@ -1,18 +1,20 @@
 === PhoneSupport – AI Voice Assistant for WooCommerce ===
 Contributors: innostudio
-Tags: voice assistant, ai, customer support, woocommerce, chatbot
+Tags: ai chatbot, voice assistant, woocommerce, customer support, voice chat
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.22
+Stable tag: 0.1.23
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-A voice assistant that answers your visitors out loud, day and night: products and orders on WooCommerce stores, services and information on any site.
+AI voice chatbot for WooCommerce and WordPress: visitors ask out loud and get instant spoken answers about products, orders and your site.
 
 == Description ==
 
 PhoneSupport adds a "Talk to us" button to your WordPress site or WooCommerce store. Visitors tap it and ask their question out loud, right from the browser, as if they were on the phone. An AI voice assistant answers in a natural voice using your site's own information.
+
+Think of it as an AI chatbot that talks: instead of a live chat window where customers type and wait for a reply, they simply speak and get an answer straight away, 24/7, without you or your staff on the line.
 
 It works on any WordPress site (studios, hotels, restaurants, clinics, agencies, associations…) and has special features for WooCommerce stores.
 
@@ -135,6 +137,9 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.23 =
+* After a few successful calls, the dashboard asks (once, dismissible) for a review on WordPress.org.
 
 = 0.1.22 =
 * The free trial is now 15 days with 50 minutes of conversation.

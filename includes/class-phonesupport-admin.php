@@ -9,10 +9,16 @@ class PhoneSupport_Admin {
 
 	const SLUG = 'phonesupport';
 
+	/** Opzione: momento in cui l'invito alla recensione è stato chiuso. */
+	const REVIEW_OPTION = 'phonesupport_review_dismissed';
+
+	/** Chiamate concluse e di almeno 30 secondi prima di chiedere una recensione. */
+	const REVIEW_MIN_CALLS = 3;
+
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'register', 'verify', 'resend', 'save', 'checkout', 'portal', 'disconnect', 'rotate', 'kb_scan', 'kb_pdf', 'kb_delete', 'kb_clear', 'kb_auto', 'call_delete', 'accept_dpa', 'auto_topup' ) as $action ) {
+		foreach ( array( 'register', 'verify', 'resend', 'save', 'checkout', 'portal', 'disconnect', 'rotate', 'kb_scan', 'kb_pdf', 'kb_delete', 'kb_clear', 'kb_auto', 'call_delete', 'accept_dpa', 'auto_topup', 'review_dismiss' ) as $action ) {
 			add_action( 'admin_post_phonesupport_' . $action, array( __CLASS__, 'handle_' . $action ) );
 		}
 		add_action( 'wp_ajax_phonesupport_kb_estimate', array( __CLASS__, 'ajax_kb_estimate' ) );
@@ -464,6 +470,15 @@ class PhoneSupport_Admin {
 		delete_option( PhoneSupport_Api::OPTION_KEY );
 		delete_transient( PhoneSupport_Widget::STATUS_TRANSIENT );
 		self::back( __( 'Site disconnected from PhoneSupport.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) );
+	}
+
+	/** Invito alla recensione: non mostrarlo più. */
+	public static function handle_review_dismiss() {
+		self::guard();
+		check_admin_referer( 'phonesupport_review_dismiss' );
+		update_option( self::REVIEW_OPTION, time(), false );
+		wp_safe_redirect( self::page_url() );
+		exit;
 	}
 
 	// ---------------------------------------------------------------- render
@@ -1055,6 +1070,7 @@ class PhoneSupport_Admin {
 			echo '<p>' . esc_html__( 'No calls yet.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p></div>';
 			return;
 		}
+		self::render_review_invite( $res['calls'] );
 		echo '<table class="widefat striped"><thead><tr><th>' . esc_html__( 'Date', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><th>' . esc_html__( 'Duration', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><th>' . esc_html__( 'Outcome', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><th></th></tr></thead><tbody>';
 		foreach ( $res['calls'] as $c ) {
 			$sec  = (int) $c['billedSeconds'];
@@ -1071,6 +1087,26 @@ class PhoneSupport_Admin {
 			);
 		}
 		echo '</tbody></table></div>';
+	}
+
+	/** Dopo qualche chiamata riuscita: invito (chiudibile) a lasciare una recensione su WordPress.org. */
+	private static function render_review_invite( array $calls ) {
+		if ( get_option( self::REVIEW_OPTION ) ) {
+			return;
+		}
+		$good = 0;
+		foreach ( $calls as $c ) {
+			if ( 'active' !== ( $c['status'] ?? '' ) && (int) ( $c['billedSeconds'] ?? 0 ) >= 30 ) {
+				++$good;
+			}
+		}
+		if ( $good < self::REVIEW_MIN_CALLS ) {
+			return;
+		}
+		echo '<div class="phonesupport-review"><p><strong>' . esc_html__( 'Is PhoneSupport helping your visitors?', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</strong> ';
+		echo esc_html__( 'A short review on WordPress.org helps other site owners find it, and tells us what to improve.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '<p><a class="button button-primary" href="https://wordpress.org/support/plugin/phonesupport-ai-voice-assistant-for-woocommerce/reviews/#new-post" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Write a review', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</a> ';
+		echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=phonesupport_review_dismiss' ), 'phonesupport_review_dismiss' ) ) . '">' . esc_html__( 'Don\'t show again', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</a></p></div>';
 	}
 
 	private static function end_reason( array $c ) {

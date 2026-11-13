@@ -3,7 +3,7 @@
  * Plugin Name:       PhoneSupport – AI Voice Assistant for WooCommerce
  * Plugin URI:        https://www.phonesupport.app/
  * Description:       A voice assistant that answers your visitors out loud: products, shipping and orders on WooCommerce stores, services and information on any WordPress site.
- * Version:           0.1.22
+ * Version:           0.1.23
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            Digital Innovation Studio PLT
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PHONESUPPORT_VERSION', '0.1.22' );
+define( 'PHONESUPPORT_VERSION', '0.1.23' );
 define( 'PHONESUPPORT_FILE', __FILE__ );
 define( 'PHONESUPPORT_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PHONESUPPORT_URL', plugin_dir_url( __FILE__ ) );
