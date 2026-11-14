@@ -4,7 +4,7 @@ Tags: ai chatbot, voice assistant, woocommerce, customer support, voice chat
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.23
+Stable tag: 0.1.24
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -137,6 +137,9 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.24 =
+* Sites managed by a reseller agency show who manages the subscription and top-ups, instead of the payment buttons.
 
 = 0.1.23 =
 * After a few successful calls, the dashboard asks (once, dismissible) for a review on WordPress.org.

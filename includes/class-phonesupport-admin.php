@@ -118,6 +118,7 @@ class PhoneSupport_Admin {
 			'pdf_no_text'           => __( 'The PDF contains no text: it looks like a scan. Upload a PDF with selectable text.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'too_many_pages'        => __( 'The PDF is too long (maximum 300 pages).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'too_many_pdfs'         => __( 'You have reached the maximum number of PDFs: delete one to upload another.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+			'managed_by_agency'     => __( 'Payments for this site are managed by its agency from the PhoneSupport web dashboard.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			'http_413'              => __( 'The file is too large (maximum 10 MB).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 		);
 		$code = $err->get_error_message();
@@ -664,11 +665,25 @@ class PhoneSupport_Admin {
 		echo '</form>';
 	}
 
+	/** Sito gestito da un'agenzia: chi paga e dove si gestisce. */
+	private static function render_agency_note( $agency ) {
+		/* translators: %s: agency name */
+		echo '<p>' . esc_html( sprintf( __( 'The subscription and top-ups for this site are managed by %s.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), $agency ) ) . '</p>';
+		printf(
+			'<p class="description">%s <a href="%s" target="_blank" rel="noopener">%s</a></p>',
+			esc_html__( 'The agency manages payments from the PhoneSupport web dashboard, where you can also sign in with this site\'s email.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+			esc_url( 'https://www.phonesupport.app/app/' ),
+			esc_html__( 'Open the web dashboard', 'phonesupport-ai-voice-assistant-for-woocommerce' )
+		);
+	}
+
 	private static function render_billing( array $t ) {
 		self::$currency = strtolower( (string) ( $t['subscription']['currency'] ?? 'usd' ) );
 		$sub    = $t['subscription'];
 		$credit = $t['credit'];
 		$active = ! empty( $sub['active'] );
+		// Sito gestito da un'agenzia: abbonamento e ricariche li paga l'agenzia dal pannello web, qui niente pagamenti né prezzi.
+		$agency = ! empty( $t['agency']['name'] ) ? (string) $t['agency']['name'] : '';
 
 		echo '<div class="phonesupport-grid">';
 
@@ -691,7 +706,12 @@ class PhoneSupport_Admin {
 				$until = esc_html( wp_date( get_option( 'date_format' ), strtotime( $sub['cancelAt'] ) ) );
 				/* translators: %s: date */
 				echo '<p>' . wp_kses( sprintf( __( 'Cancelled: active until <strong>%s</strong>, then it won\'t renew.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), $until ), array( 'strong' => array() ) ) . '</p>';
-				echo '<p class="description">' . esc_html__( 'You can use the included minutes until then. Changed your mind? Resume it from "Manage subscription and invoices".', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+				if ( ! $agency ) {
+					echo '<p class="description">' . esc_html__( 'You can use the included minutes until then. Changed your mind? Resume it from "Manage subscription and invoices".', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+				}
+			} elseif ( $trialing && $agency && ! empty( $sub['currentPeriodEnd'] ) ) {
+				/* translators: %s: date */
+				echo '<p>' . esc_html( sprintf( __( 'The free trial ends on %s.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), wp_date( get_option( 'date_format' ), strtotime( $sub['currentPeriodEnd'] ) ) ) ) . '</p>';
 			} elseif ( $trialing && ! empty( $sub['currentPeriodEnd'] ) ) {
 				$is_year = 'year' === ( $sub['interval'] ?? '' ) && $yearly_amount;
 				echo '<p>' . esc_html(
@@ -709,9 +729,16 @@ class PhoneSupport_Admin {
 					esc_html( wp_date( get_option( 'date_format' ), strtotime( $sub['currentPeriodEnd'] ) ) )
 				);
 			}
-			self::form_open( 'portal' );
-			submit_button( __( 'Manage subscription and invoices', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 'secondary', 'submit', false );
-			echo '</form>';
+			if ( $agency ) {
+				self::render_agency_note( $agency );
+			} else {
+				self::form_open( 'portal' );
+				submit_button( __( 'Manage subscription and invoices', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 'secondary', 'submit', false );
+				echo '</form>';
+			}
+		} elseif ( $agency ) {
+			echo '<p class="phonesupport-status phonesupport-ko">' . esc_html__( 'Not active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+			self::render_agency_note( $agency );
 		} else {
 			echo '<p class="phonesupport-status phonesupport-ko">' . esc_html( 'none' === $sub['status'] ? __( 'Not active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : $sub['status'] ) . '</p>';
 			printf(
@@ -826,7 +853,7 @@ class PhoneSupport_Admin {
 			}
 		}
 
-		if ( $active && ! empty( $t['topupPacks'] ) ) {
+		if ( $active && ! $agency && ! empty( $t['topupPacks'] ) ) {
 			echo '<h3>' . esc_html__( 'Buy more minutes', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h3><div class="phonesupport-packs">';
 			foreach ( $t['topupPacks'] as $pack ) {
 				self::form_open( 'checkout' );
@@ -849,6 +876,10 @@ class PhoneSupport_Admin {
 				'dpa_not_accepted'   => __( 'The widget is hidden: accept the Data Processing Agreement (box above).', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 				'suspended'          => __( 'Account suspended because of a payment dispute. Contact PhoneSupport support.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 			);
+			if ( $agency && in_array( $t['blockedReason'], array( 'trial_ended', 'trial_not_started', 'no_subscription', 'no_credit' ), true ) ) {
+				/* translators: %s: agency name */
+				$reasons[ $t['blockedReason'] ] = sprintf( __( 'The widget is hidden: the subscription or the minutes are missing. Contact %s, who manages this site\'s subscription.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), $agency );
+			}
 			echo '<p class="phonesupport-warn">' . esc_html( $reasons[ $t['blockedReason'] ] ?? $t['blockedReason'] ) . '</p>';
 		}
 		echo '</div></div>';
