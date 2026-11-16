@@ -26,6 +26,8 @@
       c.nonce = "";
       // sottotitolo e riga per scrivere una parola durante la chiamata
       c.text = true;
+      // negozio Shopify: il carrello a voce usa /cart/add.js (se il negoziante l'ha lasciato attivo)
+      c.shopifyCart = !!c.cart;
       var go = function () { boot(c); };
       if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
     })
@@ -456,21 +458,32 @@
     for (var i = 0; i < found.length; i++) if (norm(found[i].name) === norm(name)) return found[i];
     return found[0];
   }
-  // Variante detta dal visitatore ("taglia M, blu") -> variazione WooCommerce, confrontando i valori degli attributi.
-  function pickVariation(p, variant) {
-    var attrs = (p.attributes || []).filter(function (a) { return a.has_variations; });
-    var options = attrs.map(function (a) { return { name: a.name, values: (a.terms || []).map(function (t) { return t.name; }) }; });
-    if (!attrs.length || !variant) return { options: options };
+  // Valore di un'opzione detto dal visitatore ("taglia M, blu"): stessa parola, oppure stessa radice per le parole
+  // di almeno 4 lettere ("rossa" -> "Rosso").
+  function variantMatcher(variant) {
     var said = " " + norm(variant).replace(/[^a-z0-9]+/g, " ") + " ";
     var words = said.trim().split(" ");
-    // stessa parola, oppure stessa radice per le parole di almeno 4 lettere ("rossa" -> "Rosso")
-    function matches(term) {
+    return function (term) {
       var w = norm(term).replace(/[^a-z0-9]+/g, " ").trim();
+      if (!w) return false;
       if (said.indexOf(" " + w + " ") >= 0) return true;
       if (w.indexOf(" ") >= 0 || w.length < 4) return false;
       var stem = w.slice(0, -1);
       return words.some(function (x) { return x.length >= 4 && x.slice(0, stem.length) === stem && Math.abs(x.length - w.length) <= 1; });
-    }
+    };
+  }
+  // testo semplice da un messaggio HTML del negozio (senza tag ed entità)
+  function plainText(html) {
+    var tx = document.createElement("textarea");
+    tx.innerHTML = html ? String(html).replace(/<[^>]+>/g, "") : "";
+    return tx.value;
+  }
+  // Variante detta dal visitatore -> variazione WooCommerce, confrontando i valori degli attributi.
+  function pickVariation(p, variant) {
+    var attrs = (p.attributes || []).filter(function (a) { return a.has_variations; });
+    var options = attrs.map(function (a) { return { name: a.name, values: (a.terms || []).map(function (t) { return t.name; }) }; });
+    if (!attrs.length || !variant) return { options: options };
+    var matches = variantMatcher(variant);
     var chosen = {}, choices = [];
     for (var i = 0; i < attrs.length; i++) {
       var best = null;
@@ -492,7 +505,99 @@
     }
     return { options: options, none: true };
   }
+  // ------------------------------------------------------------------ carrello sui negozi Shopify (snippet)
+  // Stesse risposte della versione WooCommerce, con le API pubbliche del negozio: ricerca, /products/<handle>.js
+  // e /cart/add.js, dal browser del visitatore (il suo carrello, i suoi cookie).
+  function shopRoot() {
+    var S = window.Shopify;
+    if (!cfg.shopifyCart || !S || !S.shop) return "";
+    var root = (S.routes && S.routes.root) || "/";
+    return root.charAt(root.length - 1) === "/" ? root : root + "/";
+  }
+  function shopGet(path) {
+    return fetch(shopRoot() + path, { credentials: "same-origin", headers: { Accept: "application/json" } });
+  }
+  // JSON di una risposta del negozio, null se non lo è (pagina di verifica, errore HTML del tema…)
+  async function shopJson(r) {
+    if (!r.ok) return null;
+    try { return JSON.parse(await r.text()); } catch (e) { return null; }
+  }
+  function shopHandle(url) {
+    try {
+      var m = new URL(url, location.href).pathname.match(/\/products\/([^\/]+)/);
+      return m ? decodeURIComponent(m[1]) : "";
+    } catch (e) { return ""; }
+  }
+  async function shopFind(name, url) {
+    var handle = url ? shopHandle(url) : "";
+    if (!handle) {
+      var r = await shopGet("search/suggest.json?q=" + encodeURIComponent(name) + "&resources[type]=product&resources[limit]=10");
+      var j = await shopJson(r);
+      var list = (j && j.resources && j.resources.results && j.resources.results.products) || [];
+      if (!list.length) return null;
+      var best = list[0];
+      for (var i = 0; i < list.length; i++) if (norm(list[i].title) === norm(name)) { best = list[i]; break; }
+      handle = best.handle || shopHandle(best.url || "");
+      if (!handle) return null;
+    }
+    var r2 = await shopGet("products/" + encodeURIComponent(handle) + ".js");
+    return shopJson(r2);
+  }
+  // Variante detta dal visitatore -> variante Shopify (option1..option3). Le opzioni con un solo valore valgono da sole.
+  function shopPick(p, variant) {
+    var vars = p.variants || [];
+    var opts = (p.options || []).map(function (o, i) {
+      var name = typeof o === "string" ? o : (o && o.name) || "";
+      var values = o && typeof o === "object" && Array.isArray(o.values) ? o.values : [];
+      if (!values.length) vars.forEach(function (v) { var x = v["option" + (i + 1)]; if (x && values.indexOf(x) < 0) values.push(x); });
+      return { name: name, values: values };
+    });
+    if (vars.length <= 1) return { variant: vars[0], label: "" };
+    var ask = opts.filter(function (o) { return o.values.length > 1; });
+    if (!variant) return { options: ask };
+    var matches = variantMatcher(variant);
+    var chosen = [], labels = [];
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i].values.length === 1) { chosen.push(opts[i].values[0]); continue; }
+      var best = null;
+      opts[i].values.forEach(function (v) { if (matches(v) && (!best || v.length > best.length)) best = v; });
+      if (!best) return { options: ask };
+      chosen.push(best);
+      labels.push(best);
+    }
+    for (var j = 0; j < vars.length; j++) {
+      var ok = chosen.every(function (c, k) { return vars[j]["option" + (k + 1)] === c; });
+      if (ok) return { variant: vars[j], label: labels.join(", ") };
+    }
+    return { options: ask, none: true };
+  }
+  async function shopifyCartAdd(m) {
+    var p = await shopFind(m.name, m.url);
+    if (!p || !p.variants) return { status: "not_found", name: m.name };
+    if (p.available === false) return { status: "out_of_stock", name: p.title };
+    var v = shopPick(p, m.variant);
+    if (!v.variant) return { status: "needs_options", name: p.title, options: v.options, unavailableCombo: !!v.none };
+    var title = (p.title || m.name) + (v.label ? " (" + v.label + ")" : "");
+    if (v.variant.available === false) return { status: "out_of_stock", name: title };
+    var res = await fetch(shopRoot() + "cart/add.js", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+      body: JSON.stringify({ items: [{ id: v.variant.id, quantity: m.quantity }] }),
+    });
+    var j = await res.json().catch(function () { return {}; });
+    if (!res.ok) return { status: "error", name: title, message: plainText(j && (j.description || j.message)) };
+    // molti temi aggiornano il mini-carrello con questi eventi
+    ["cart:refresh", "cart:updated"].forEach(function (ev) {
+      try { document.dispatchEvent(new CustomEvent(ev, { bubbles: true })); } catch (e) {}
+    });
+    // indirizzo completo: i link del widget accettano solo http(s)
+    addLink(t.cartView || "Cart", new URL(shopRoot() + "cart", location.href).href);
+    return { status: "added", name: title, quantity: m.quantity };
+  }
+
   async function cartAdd(m) {
+    if (!cfg.storeApi && shopRoot()) return shopifyCartAdd(m);
     if (!cfg.storeApi) return { status: "unavailable", name: m.name };
     var p = await findProduct(m.name, m.url);
     if (!p) return { status: "not_found", name: m.name };
@@ -517,12 +622,8 @@
     });
     var j = await res.json().catch(function () { return {}; });
     var title = (p.name || m.name) + (label ? " (" + label + ")" : "");
-    if (!res.ok) {
-      // messaggio di WooCommerce come testo semplice (senza tag ed entità HTML)
-      var tx = document.createElement("textarea");
-      tx.innerHTML = j && j.message ? String(j.message).replace(/<[^>]+>/g, "") : "";
-      return { status: "error", name: title, message: tx.value };
-    }
+    // messaggio di WooCommerce come testo semplice
+    if (!res.ok) return { status: "error", name: title, message: plainText(j && j.message) };
     // aggiorna mini-carrello e blocchi del tema
     try { if (window.jQuery) window.jQuery(document.body).trigger("wc_fragment_refresh"); } catch (e) {}
     try { document.body.dispatchEvent(new CustomEvent("wc-blocks_added_to_cart", { bubbles: true })); } catch (e) {}
@@ -633,9 +734,14 @@
       var tb = {};
       if (resumeRec) tb.resume = resumeRec.blob;
       if (/^[a-z]{2}$/.test(pageLang)) tb.lang = pageLang;
+      // lingua del browser: se è diversa, l'assistente la riconosce e passa a quella quando il visitatore la parla
+      var browserLang = String(navigator.language || "").slice(0, 2).toLowerCase();
+      if (/^[a-z]{2}$/.test(browserLang) && browserLang !== pageLang) tb.bl = browserLang;
       // il widget sa mostrare la riga per scrivere: l'assistente può proporla
       if (textOn) tb.text = true;
-      var tokenBody = tb.resume || tb.lang || tb.text ? JSON.stringify(tb) : undefined;
+      // negozio Shopify con lo snippet: l'assistente può aggiungere al carrello
+      if (!cfg.storeApi && shopRoot()) tb.cart = true;
+      var tokenBody = tb.resume || tb.lang || tb.bl || tb.text || tb.cart ? JSON.stringify(tb) : undefined;
       var plain = tokenBody ? { "Content-Type": "text/plain" } : {};
       if (cfg.nonce) {
         res = await fetch(cfg.tokenUrl, { method: "POST", credentials: "same-origin", headers: Object.assign({ "X-WP-Nonce": cfg.nonce }, plain), body: tokenBody });
@@ -737,7 +843,8 @@
             break;
           case "phonesupport_cart_add":
             cartAdd(msg)
-              .catch(function () { return { status: "error", name: msg.name }; })
+              // il motivo va solo nei log del servizio (debug), non all'assistente
+              .catch(function (e) { return { status: "error", name: msg.name, debug: String((e && (e.name + ": " + e.message)) || e).slice(0, 200) }; })
               .then(function (r) {
                 r.type = "cart_result";
                 r.id = msg.id;

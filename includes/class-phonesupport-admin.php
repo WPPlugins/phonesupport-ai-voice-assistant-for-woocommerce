@@ -251,6 +251,7 @@ class PhoneSupport_Admin {
 				'label'    => sanitize_text_field( $p['label'] ?? '' ),
 				'color'    => sanitize_hex_color( $p['color'] ?? '' ) ?: '#2563eb',
 				'cart'     => ! empty( $p['cart_enabled'] ),
+				'visibility' => 'staff' === ( $p['visibility'] ?? '' ) ? 'staff' : 'all',
 			)
 		);
 
@@ -532,6 +533,10 @@ class PhoneSupport_Admin {
 			self::render_call_detail( $call_id );
 			echo '</div>';
 			return;
+		}
+
+		if ( PhoneSupport_Widget::staff_only() ) {
+			echo '<div class="notice notice-info"><p>' . esc_html__( 'Test mode: only logged-in staff see the call button. When you are ready, choose "All visitors" in the settings below.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p></div>';
 		}
 
 		if ( empty( $tenant['emailVerified'] ) ) {
@@ -981,6 +986,13 @@ class PhoneSupport_Admin {
 		echo '<table class="form-table" role="presentation">';
 
 		echo '<tr><th>' . esc_html__( 'Widget enabled', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td><label><input type="checkbox" name="enabled" value="1" ' . checked( $s['enabled'], true, false ) . '> ' . ( phonesupport_has_woocommerce() ? esc_html__( 'Show the call button in the store', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Show the call button on the site', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</label></td></tr>';
+
+		// Prova nascosta: il pulsante compare solo allo staff, i visitatori non lo vedono.
+		echo '<tr><th>' . esc_html__( 'Who sees the button', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</th><td><fieldset>';
+		echo '<label><input type="radio" name="visibility" value="all" ' . checked( $w['visibility'], 'all', false ) . '> ' . esc_html__( 'All visitors', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label><br>';
+		echo '<label><input type="radio" name="visibility" value="staff" ' . checked( $w['visibility'], 'staff', false ) . '> ' . ( phonesupport_has_woocommerce() ? esc_html__( 'Only administrators, editors and shop managers (test mode)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_html__( 'Only administrators and editors (test mode)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</label>';
+		echo '<p class="description">' . esc_html__( 'In test mode, log in and open the site to try the assistant: visitors don\'t see the button. Test calls use your minutes like any other call.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '</fieldset></td></tr>';
 
 		echo '<tr><th><label for="phonesupport-voice">' . esc_html__( 'Voice', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td>';
 		if ( is_wp_error( $voices ) ) {

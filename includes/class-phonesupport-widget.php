@@ -22,8 +22,36 @@ class PhoneSupport_Widget {
 				'color'    => '#2563eb',
 				// l'assistente può aggiungere prodotti al carrello del visitatore (Store API di WooCommerce)
 				'cart'     => true,
+				// "all": tutti i visitatori; "staff": solo amministratori, editor e shop manager (prova nascosta)
+				'visibility' => 'all',
 			)
 		);
+	}
+
+	/** Ruoli che vedono il pulsante in modalità prova (filtro phonesupport_test_roles). */
+	public static function test_roles() {
+		return (array) apply_filters( 'phonesupport_test_roles', array( 'administrator', 'editor', 'shop_manager' ) );
+	}
+
+	/** Modalità prova: il pulsante è visibile solo allo staff del sito. */
+	public static function staff_only() {
+		return 'staff' === self::options()['visibility'];
+	}
+
+	/** L'utente collegato ha uno dei ruoli dello staff (o è super admin della rete). */
+	public static function is_staff() {
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+		if ( is_multisite() && is_super_admin() ) {
+			return true;
+		}
+		return (bool) array_intersect( self::test_roles(), (array) wp_get_current_user()->roles );
+	}
+
+	/** Il visitatore attuale può vedere il pulsante e chiamare. */
+	public static function visible_to_current_user() {
+		return ! self::staff_only() || self::is_staff();
 	}
 
 	/** Aggiunta al carrello a voce: opzione attiva e WooCommerce con la Store API. */
@@ -76,7 +104,7 @@ class PhoneSupport_Widget {
 
 	public static function enqueue() {
 		$status = self::status();
-		if ( is_admin() || empty( $status['canCall'] ) ) {
+		if ( is_admin() || empty( $status['canCall'] ) || ! self::visible_to_current_user() ) {
 			return;
 		}
 		$notice = __( 'You are talking to an AI-powered virtual assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . ' ';
@@ -94,7 +122,8 @@ class PhoneSupport_Widget {
 				'tokenUrl' => esc_url_raw( rest_url( 'phonesupport/v1/token' ) ),
 				// Solo per i clienti collegati (pagine di norma non in cache): permette a WordPress
 				// di riconoscere l'utente e passare i suoi ordini all'assistente.
-				'nonce'    => ! empty( $status['ordersEnabled'] ) && is_user_logged_in() ? wp_create_nonce( 'wp_rest' ) : '',
+				// In modalità prova serve sempre: il token si dà solo allo staff, che va riconosciuto.
+				'nonce'    => ( ! empty( $status['ordersEnabled'] ) && is_user_logged_in() ) || self::staff_only() ? wp_create_nonce( 'wp_rest' ) : '',
 				'position' => $o['position'],
 				'color'    => $o['color'],
 				'privacy'  => esc_url_raw( get_privacy_policy_url() ),

@@ -91,6 +91,10 @@ class PhoneSupport_Rest {
 		if ( ! PhoneSupport_Api::is_connected() ) {
 			return new WP_Error( 'phonesupport_not_connected', 'Service not configured', array( 'status' => 503 ) );
 		}
+		// Modalità prova: il pulsante è nascosto ai visitatori, e anche le richieste dirette qui vanno rifiutate.
+		if ( ! PhoneSupport_Widget::visible_to_current_user() ) {
+			return new WP_Error( 'phonesupport_unavailable', 'Assistant unavailable', array( 'status' => 403 ) );
+		}
 
 		// Cliente collegato: l'utente è quello della sessione WordPress (cookie + nonce verificati da WP),
 		// mai un dato inviato dal browser.
@@ -106,6 +110,7 @@ class PhoneSupport_Rest {
 		// Lingua della pagina da cui parte la chiamata (codice di due lettere).
 		$resume = '';
 		$lang   = '';
+		$bl     = '';
 		$raw    = (string) $req->get_body();
 		if ( '' !== $raw && strlen( $raw ) <= 17000 ) {
 			$json = json_decode( $raw, true );
@@ -115,8 +120,12 @@ class PhoneSupport_Rest {
 			if ( is_array( $json ) && isset( $json['lang'] ) && is_string( $json['lang'] ) && preg_match( '/^[a-z]{2}$/', $json['lang'] ) ) {
 				$lang = $json['lang'];
 			}
+			// lingua del browser del visitatore, se diversa da quella della pagina
+			if ( is_array( $json ) && isset( $json['bl'] ) && is_string( $json['bl'] ) && preg_match( '/^[a-z]{2}$/', $json['bl'] ) ) {
+				$bl = $json['bl'];
+			}
 		}
-		$res = PhoneSupport_Api::call_token( $customer, $orders && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang );
+		$res = PhoneSupport_Api::call_token( $customer, $orders && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang, $bl );
 		if ( is_wp_error( $res ) ) {
 			$status = (int) ( $res->get_error_data()['status'] ?? 502 );
 			// Non esponiamo al visitatore il motivo (es. credito esaurito).

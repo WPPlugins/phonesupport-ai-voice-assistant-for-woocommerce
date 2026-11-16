@@ -203,13 +203,16 @@ class PhoneSupport_Api {
 	 * @param string     $resume       Conversazione da riprendere dopo un cambio di pagina (firmata dal servizio).
 	 * @param string     $lang         Lingua della pagina (codice di due lettere): la chiamata parte in quella lingua.
 	 */
-	public static function call_token( $customer = null, $order_lookup = false, $cart = false, $resume = '', $lang = '' ) {
+	public static function call_token( $customer = null, $order_lookup = false, $cart = false, $resume = '', $lang = '', $visitor_lang = '' ) {
 		$body = $customer ? array( 'customer' => $customer ) : array();
 		if ( $resume ) {
 			$body['resume'] = $resume;
 		}
 		if ( $lang ) {
 			$body['lang'] = $lang;
+		}
+		if ( $visitor_lang && $visitor_lang !== $lang ) {
+			$body['visitorLang'] = $visitor_lang;
 		}
 		if ( $order_lookup ) {
 			$body['orderLookup'] = true;
