@@ -242,9 +242,14 @@ class PhoneSupport_Api {
 		if ( 'topup' === $kind ) {
 			$body['packId'] = $pack_id;
 		} else {
-			$body['plan'] = 'yearly' === $plan ? 'yearly' : 'monthly';
+			$body['plan'] = in_array( $plan, array( 'yearly', 'small' ), true ) ? $plan : 'monthly';
 		}
 		return self::request( 'POST', '/v1/billing/checkout', $body );
+	}
+
+	/** Cambio tra piano Small e Standard mensile sull'abbonamento in corso. */
+	public static function change_plan( $plan ) {
+		return self::request( 'POST', '/v1/billing/change-plan', array( 'plan' => 'small' === $plan ? 'small' : 'monthly' ) );
 	}
 
 	public static function portal( $return_url ) {

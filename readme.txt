@@ -4,7 +4,7 @@ Tags: ai chatbot, voice assistant, woocommerce, customer support, voice chat
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.25
+Stable tag: 0.1.27
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,8 +59,9 @@ Visitors are always told that they are talking to an AI assistant and whether th
 
 PhoneSupport is a hosted service. The plugin is free; the conversation time is provided by the PhoneSupport service:
 
-* **Free trial:** 15 days with 50 minutes of conversation. A card is required, but nothing is charged if you cancel before the trial ends.
-* **Subscription:** $29.90 a month, or $299 a year (2 months free), with 100 minutes included every month. Stores in the EU pay the same amounts in euro.
+* **Free minutes:** 10 minutes to try it right away, no card needed.
+* **Free trial:** then 15 days with 50 minutes of conversation. A card is required, but nothing is charged if you cancel before the trial ends.
+* **Subscription:** Standard $29.90 a month, or $299 a year (2 months free), with 100 minutes included every month. Small $14.90 a month with 40 minutes, for stores with few visitors. Stores in the EU pay the same amounts in euro.
 * **Top-ups:** 100 minutes $19.90, 200 minutes $29.90, 1000 minutes $129.90. Top-up minutes never expire and are used while the subscription is active.
 
 Optionally, turn on **automatic top-up**: when fewer than 10 minutes are left, the top-up you choose is charged to the card on your subscription, up to a monthly limit you set (1 to 10 times). You get a receipt and an email each time; if a charge fails, automatic top-up pauses and you're notified.
@@ -71,7 +72,7 @@ Payments are handled by Stripe. When the minutes run out, the button hides itsel
 
 1. Install and activate the plugin.
 2. Go to **WooCommerce → PhoneSupport** (or **Settings → PhoneSupport** on sites without WooCommerce), enter your email, accept the Terms of Service and the Data Processing Agreement, and click **Activate PhoneSupport**.
-3. Enter the 6-digit code we email you, then start the 15-day free trial: the call button appears on your site.
+3. Enter the 6-digit code we email you: you get 10 free minutes and the call button appears on your site. When they run out, start the 15-day free trial.
 4. Pick a voice, click **Scan site** and, if you like, upload PDFs with your instructions.
 
 == Frequently Asked Questions ==
@@ -137,6 +138,13 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.27 =
+* Small plan: fewer minutes for a lower monthly price, for stores with few visitors. Switch between Small and Standard from the PhoneSupport page.
+* Free minutes: new sites get 10 minutes to try the assistant before starting the trial, no card needed.
+
+= 0.1.26 =
+* Current promotions: write the offers your site shows with banners or popups, with an optional last day. The assistant mentions them when customers ask about prices, products or purchases, and stops after the last day.
 
 = 0.1.25 =
 * Test mode: the call button can be shown only to logged-in administrators, editors and shop managers, so you can try the assistant before visitors see it.

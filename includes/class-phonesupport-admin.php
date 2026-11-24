@@ -18,7 +18,7 @@ class PhoneSupport_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
-		foreach ( array( 'register', 'verify', 'resend', 'save', 'checkout', 'portal', 'disconnect', 'rotate', 'kb_scan', 'kb_pdf', 'kb_delete', 'kb_clear', 'kb_auto', 'call_delete', 'accept_dpa', 'auto_topup', 'review_dismiss' ) as $action ) {
+		foreach ( array( 'register', 'verify', 'resend', 'save', 'checkout', 'change_plan', 'portal', 'disconnect', 'rotate', 'kb_scan', 'kb_pdf', 'kb_delete', 'kb_clear', 'kb_auto', 'call_delete', 'accept_dpa', 'auto_topup', 'review_dismiss' ) as $action ) {
 			add_action( 'admin_post_phonesupport_' . $action, array( __CLASS__, 'handle_' . $action ) );
 		}
 		add_action( 'wp_ajax_phonesupport_kb_estimate', array( __CLASS__, 'ajax_kb_estimate' ) );
@@ -230,6 +230,9 @@ class PhoneSupport_Admin {
 				'language'       => sanitize_key( $p['language'] ?? 'it' ),
 				'welcomeMessage' => sanitize_text_field( $p['welcome_message'] ?? '' ),
 				'systemPrompt'   => sanitize_textarea_field( $p['system_prompt'] ?? '' ),
+				// Promozioni in corso (banner e popup che l'assistente non vede dal sito), con ultimo giorno facoltativo.
+				'promoText'      => mb_substr( sanitize_textarea_field( $p['promo_text'] ?? '' ), 0, 1500 ),
+				'promoUntil'     => preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $p['promo_until'] ?? '' ) ) ? (string) $p['promo_until'] : '',
 				'recordAudio'       => ! empty( $p['record_audio'] ),
 				'recordTranscripts' => ! empty( $p['record_transcripts'] ),
 				'retentionDays'     => in_array( (int) ( $p['retention_days'] ?? 30 ), array( 7, 30, 90, 365 ), true ) ? (int) $p['retention_days'] : 30,
@@ -267,7 +270,8 @@ class PhoneSupport_Admin {
 		check_admin_referer( 'phonesupport_checkout' );
 		$kind = isset( $_POST['kind'] ) && 'topup' === $_POST['kind'] ? 'topup' : 'subscription';
 		$pack = isset( $_POST['pack'] ) ? sanitize_key( wp_unslash( $_POST['pack'] ) ) : '';
-		$plan = isset( $_POST['plan'] ) && 'yearly' === sanitize_key( wp_unslash( $_POST['plan'] ) ) ? 'yearly' : 'monthly';
+		$plan = isset( $_POST['plan'] ) ? sanitize_key( wp_unslash( $_POST['plan'] ) ) : 'monthly';
+		$plan = in_array( $plan, array( 'yearly', 'small' ), true ) ? $plan : 'monthly';
 		$res  = PhoneSupport_Api::checkout( $kind, self::page_url(), $pack, $plan );
 		if ( is_wp_error( $res ) || empty( $res['url'] ) ) {
 			self::back( is_wp_error( $res ) ? self::error_message( $res ) : __( 'Checkout unavailable.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 'error' );
@@ -293,6 +297,17 @@ class PhoneSupport_Admin {
 			self::back( self::error_message( $res ), 'error' );
 		}
 		self::back( $enabled ? __( 'Automatic top-up is on.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Automatic top-up is off.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) );
+	}
+
+	public static function handle_change_plan() {
+		self::guard();
+		check_admin_referer( 'phonesupport_change_plan' );
+		$plan = isset( $_POST['plan'] ) && 'small' === sanitize_key( wp_unslash( $_POST['plan'] ) ) ? 'small' : 'monthly';
+		$res  = PhoneSupport_Api::change_plan( $plan );
+		if ( is_wp_error( $res ) ) {
+			self::back( self::error_message( $res ), 'error' );
+		}
+		self::back( __( 'Plan changed.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) );
 	}
 
 	public static function handle_portal() {
@@ -695,16 +710,24 @@ class PhoneSupport_Admin {
 		// Abbonamento
 		echo '<div class="phonesupport-card"><h2>' . esc_html__( 'Subscription', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</h2>';
 		$yearly_amount = 0;
+		$small         = null;
+		$standard      = null;
 		foreach ( (array) ( $sub['plans'] ?? array() ) as $plan ) {
 			if ( 'yearly' === ( $plan['id'] ?? '' ) ) {
 				$yearly_amount = (int) $plan['amount'];
+			}
+			if ( 'small' === ( $plan['id'] ?? '' ) && ! empty( $plan['available'] ) ) {
+				$small = $plan;
+			}
+			if ( 'monthly' === ( $plan['id'] ?? '' ) ) {
+				$standard = $plan;
 			}
 		}
 		if ( $active ) {
 			$trialing = 'trialing' === ( $sub['status'] ?? '' );
 			echo '<p class="phonesupport-status phonesupport-ok">' . esc_html( $trialing ? __( 'Free trial', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
 			if ( ! empty( $sub['interval'] ) ) {
-				echo '<p>' . esc_html( 'year' === $sub['interval'] ? __( 'Yearly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Monthly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '</p>';
+				echo '<p>' . esc_html( 'year' === $sub['interval'] ? __( 'Yearly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : ( 'small' === ( $sub['plan'] ?? '' ) ? __( 'Small plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : __( 'Monthly plan', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) ) . '</p>';
 			}
 			if ( ! empty( $sub['cancelAt'] ) ) {
 				// Disdetta a fine periodo: resta attivo fino a quella data, poi non si rinnova.
@@ -740,6 +763,29 @@ class PhoneSupport_Admin {
 				self::form_open( 'portal' );
 				submit_button( __( 'Manage subscription and invoices', 'phonesupport-ai-voice-assistant-for-woocommerce' ), 'secondary', 'submit', false );
 				echo '</form>';
+				// cambio tra Small e Standard mensile
+				if ( $small && $standard && 'month' === ( $sub['interval'] ?? '' ) && empty( $sub['cancelAt'] ) ) {
+					$to_small = 'small' !== ( $sub['plan'] ?? '' );
+					$target   = $to_small ? $small : $standard;
+					self::form_open( 'change_plan' );
+					echo '<input type="hidden" name="plan" value="' . esc_attr( $to_small ? 'small' : 'monthly' ) . '">';
+					$confirm = $to_small
+						/* translators: 1: price, 2: minutes */
+						? sprintf( __( 'Switch to Small? This month\'s minutes stay; from the next renewal you pay %1$s and get %2$d minutes a month.', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $small['amount'] ), (int) $small['minutes'] )
+						: __( 'Switch to Standard now? You pay the difference for the rest of this month and get the extra minutes right away.', 'phonesupport-ai-voice-assistant-for-woocommerce' );
+					submit_button(
+						$to_small
+							/* translators: 1: price, 2: minutes */
+							? sprintf( __( 'Switch to Small – %1$s/month, %2$d minutes', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $target['amount'] ), (int) $target['minutes'] )
+							/* translators: 1: price, 2: minutes */
+							: sprintf( __( 'Switch to Standard – %1$s/month, %2$d minutes', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $target['amount'] ), (int) $target['minutes'] ),
+						'secondary',
+						'submit',
+						false,
+						array( 'onclick' => 'return confirm(' . wp_json_encode( $confirm ) . ');' )
+					);
+					echo '</form>';
+				}
 			}
 		} elseif ( $agency ) {
 			echo '<p class="phonesupport-status phonesupport-ko">' . esc_html__( 'Not active', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
@@ -758,6 +804,25 @@ class PhoneSupport_Admin {
 				)
 			);
 			$trial = ! empty( $sub['trial']['eligible'] ) && (int) ( $sub['trial']['days'] ?? 0 ) > 0 ? $sub['trial'] : null;
+			if ( $small ) {
+				echo '<p class="description">' . esc_html(
+					sprintf(
+						/* translators: 1: included minutes, 2: price */
+						__( 'Few visitors? The Small plan has %1$d minutes a month for %2$s.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						(int) $small['minutes'],
+						self::euro( $small['amount'] )
+					)
+				) . '</p>';
+			}
+			if ( $trial && (int) ( $credit['trialSeconds'] ?? 0 ) > 0 ) {
+				echo '<p class="phonesupport-offer">' . esc_html(
+					sprintf(
+						/* translators: %d: free minutes left */
+						__( 'You have %d free minutes to try it now, no card needed. When they run out, start the free trial below.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+						(int) floor( (int) $credit['trialSeconds'] / 60 )
+					)
+				) . '</p>';
+			}
 			if ( $trial ) {
 				echo '<p>' . esc_html(
 					sprintf(
@@ -814,6 +879,21 @@ class PhoneSupport_Admin {
 						? sprintf( __( 'Free trial – then %s/year (2 months free)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $plan['amount'] ) )
 						/* translators: %s: price */
 						: sprintf( __( 'Yearly – %s/year (2 months free)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $plan['amount'] ) ),
+					'secondary',
+					'submit',
+					false
+				);
+				echo '</form>';
+			}
+			if ( $small ) {
+				self::form_open( 'checkout' );
+				echo '<input type="hidden" name="kind" value="subscription"><input type="hidden" name="plan" value="small">';
+				submit_button(
+					$trial
+						/* translators: 1: price, 2: minutes */
+						? sprintf( __( 'Free trial of Small – then %1$s/month (%2$d min)', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $small['amount'] ), (int) $small['minutes'] )
+						/* translators: 1: price, 2: minutes */
+						: sprintf( __( 'Small – %1$s/month, %2$d minutes', 'phonesupport-ai-voice-assistant-for-woocommerce' ), self::euro( $small['amount'] ), (int) $small['minutes'] ),
 					'secondary',
 					'submit',
 					false
@@ -1023,6 +1103,15 @@ class PhoneSupport_Admin {
 		echo '<tr><th><label for="phonesupport-welcome">' . esc_html__( 'Welcome message', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><input type="text" class="large-text" name="welcome_message" id="phonesupport-welcome" maxlength="500" value="' . esc_attr( $s['welcomeMessage'] ) . '" placeholder="' . esc_attr__( 'Hi! How can I help you?', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '"><p class="description">' . esc_html__( 'Leave empty to generate it automatically.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p></td></tr>';
 
 		echo '<tr><th><label for="phonesupport-prompt">' . esc_html__( 'Instructions for the assistant', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><textarea class="large-text" rows="8" maxlength="8000" name="system_prompt" id="phonesupport-prompt" placeholder="' . ( phonesupport_has_woocommerce() ? esc_attr__( 'You are the assistant of the store … Opening hours, shipping, returns …', 'phonesupport-ai-voice-assistant-for-woocommerce' ) : esc_attr__( 'You are the assistant of … Opening hours, services, how to book …', 'phonesupport-ai-voice-assistant-for-woocommerce' ) ) . '">' . esc_textarea( $s['systemPrompt'] ) . '</textarea></td></tr>';
+
+		$promo_until = (string) ( $s['promoUntil'] ?? '' );
+		echo '<tr><th><label for="phonesupport-promo">' . esc_html__( 'Current promotions', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label></th><td><textarea class="large-text" rows="3" maxlength="1500" name="promo_text" id="phonesupport-promo" placeholder="' . esc_attr__( 'e.g. 20% off all jackets with code AUTUMN20. Free shipping over $49 until Sunday.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '">' . esc_textarea( (string) ( $s['promoText'] ?? '' ) ) . '</textarea>';
+		echo '<p class="description">' . esc_html__( 'Offers your site shows with banners or popups, which the assistant may not see on the site. It mentions them when customers ask about prices, products or purchases.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</p>';
+		echo '<p><label for="phonesupport-promo-until">' . esc_html__( 'Last day (optional)', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</label> <input type="date" name="promo_until" id="phonesupport-promo-until" value="' . esc_attr( $promo_until ) . '"></p>';
+		if ( '' !== $promo_until && '' !== (string) ( $s['promoText'] ?? '' ) && $promo_until < gmdate( 'Y-m-d' ) ) {
+			echo '<p class="description"><strong>' . esc_html__( 'This promotion has ended: the assistant no longer mentions it.', 'phonesupport-ai-voice-assistant-for-woocommerce' ) . '</strong></p>';
+		}
+		echo '</td></tr>';
 
 		// Ordini e carrello: solo con WooCommerce. Senza, l'opzione del carrello resta com'era (se WooCommerce arriva dopo).
 		$woo = phonesupport_has_woocommerce();
