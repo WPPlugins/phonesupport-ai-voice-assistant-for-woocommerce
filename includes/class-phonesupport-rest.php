@@ -111,6 +111,7 @@ class PhoneSupport_Rest {
 		$resume = '';
 		$lang   = '';
 		$bl     = '';
+		$no_mic = false;
 		$raw    = (string) $req->get_body();
 		if ( '' !== $raw && strlen( $raw ) <= 17000 ) {
 			$json = json_decode( $raw, true );
@@ -124,8 +125,12 @@ class PhoneSupport_Rest {
 			if ( is_array( $json ) && isset( $json['bl'] ) && is_string( $json['bl'] ) && preg_match( '/^[a-z]{2}$/', $json['bl'] ) ) {
 				$bl = $json['bl'];
 			}
+			// il visitatore non ha il microfono (assente o negato): scrive le domande nel widget
+			if ( is_array( $json ) && isset( $json['nomic'] ) && true === $json['nomic'] ) {
+				$no_mic = true;
+			}
 		}
-		$res = PhoneSupport_Api::call_token( $customer, $orders && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang, $bl );
+		$res = PhoneSupport_Api::call_token( $customer, $orders && ! $customer, PhoneSupport_Widget::cart_enabled(), $resume, $lang, $bl, $no_mic );
 		if ( is_wp_error( $res ) ) {
 			$status = (int) ( $res->get_error_data()['status'] ?? 502 );
 			// Non esponiamo al visitatore il motivo (es. credito esaurito).

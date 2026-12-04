@@ -4,7 +4,7 @@ Tags: ai chatbot, voice assistant, woocommerce, customer support, voice chat
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.1.27
+Stable tag: 0.1.28
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -138,6 +138,11 @@ Privacy Policy: https://stripe.com/privacy
 4. A recorded call with summary, audio and transcript, including the searches the assistant made.
 
 == Changelog ==
+
+= 0.1.28 =
+* No microphone: visitors without a microphone, or who block it, can still use the assistant. They type their questions and the assistant answers out loud and in writing.
+* While the browser asks for the microphone, the call window says so.
+* Fixed a missing space between sentences in the assistant's written answer.
 
 = 0.1.27 =
 * Small plan: fewer minutes for a lower monthly price, for stores with few visitors. Switch between Small and Standard from the PhoneSupport page.

@@ -825,6 +825,14 @@ msgid "Allow microphone access to talk to the assistant."
 msgstr "Consenti l’accesso al microfono per parlare con l’assistente."
 
 #: includes/class-phonesupport-widget.php:146
+msgid "Allow the microphone when your browser asks, to talk to the assistant."
+msgstr "Consenti il microfono quando il browser te lo chiede, per parlare con l’assistente."
+
+#: includes/class-phonesupport-widget.php:147
+msgid "No microphone: type your question below. The assistant answers out loud and in writing."
+msgstr "Nessun microfono: scrivi qui sotto la tua domanda. L’assistente risponde a voce e per iscritto."
+
+#: includes/class-phonesupport-widget.php:146
 msgid "The assistant isn't available right now. Please try again later."
 msgstr "Assistente non disponibile al momento. Riprova più tardi."
 

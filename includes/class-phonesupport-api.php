@@ -202,8 +202,10 @@ class PhoneSupport_Api {
 	 * @param bool       $cart         Il widget può aggiungere prodotti al carrello (opzione del negozio).
 	 * @param string     $resume       Conversazione da riprendere dopo un cambio di pagina (firmata dal servizio).
 	 * @param string     $lang         Lingua della pagina (codice di due lettere): la chiamata parte in quella lingua.
+	 * @param string     $visitor_lang Lingua del browser del visitatore.
+	 * @param bool       $no_mic       Il visitatore non ha il microfono: scrive le domande nel widget.
 	 */
-	public static function call_token( $customer = null, $order_lookup = false, $cart = false, $resume = '', $lang = '', $visitor_lang = '' ) {
+	public static function call_token( $customer = null, $order_lookup = false, $cart = false, $resume = '', $lang = '', $visitor_lang = '', $no_mic = false ) {
 		$body = $customer ? array( 'customer' => $customer ) : array();
 		if ( $resume ) {
 			$body['resume'] = $resume;
@@ -222,6 +224,9 @@ class PhoneSupport_Api {
 		}
 		// Il widget di questa versione mostra la riga per scrivere una parola: l'assistente può proporla.
 		$body['text'] = true;
+		if ( $no_mic ) {
+			$body['noMic'] = true;
+		}
 		// Sito senza WooCommerce: l'assistente parla del sito, non di un negozio, e non ha ordini né carrello.
 		if ( ! phonesupport_has_woocommerce() ) {
 			$body['store'] = false;

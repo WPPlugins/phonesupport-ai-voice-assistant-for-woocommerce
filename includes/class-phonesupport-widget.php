@@ -143,6 +143,8 @@ class PhoneSupport_Widget {
 					'hangup'     => __( 'End', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'ended'      => __( 'Call ended', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'micDenied'  => __( 'Allow microphone access to talk to the assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'micAsk'     => __( 'Allow the microphone when your browser asks, to talk to the assistant.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
+					'noMic'      => __( 'No microphone: type your question below. The assistant answers out loud and in writing.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'error'      => __( 'The assistant isn\'t available right now. Please try again later.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'busy'       => __( 'All lines are busy right now. Please try again in a minute.', 'phonesupport-ai-voice-assistant-for-woocommerce' ),
 					'aiNotice'   => $notice,

@@ -160,6 +160,8 @@
   function captionAdd(c, text) {
     if (!textOn || !text) return;
     if (c.captionNew) { c.caption = ""; c.captionNew = false; }
+    // le frasi arrivano a pezzi: dopo un punto, una nuova frase che inizia con la maiuscola vuole lo spazio
+    if (/[.!?…]$/.test(c.caption) && /^[A-ZÀ-ÖØ-Þ¿¡]/.test(text)) text = " " + text;
     c.caption += text;
     captionEl.textContent = c.caption.trim();
     captionEl.hidden = !captionEl.textContent;
@@ -636,6 +638,8 @@
     linksEl.hidden = true;
   }
 
+  /** in ascolto: senza microfono, l'invito a scrivere */
+  function listenText(c) { return c && c.noMic ? ti.noMic : cfg.i18n.listening; }
   function setState(state, text) {
     root.setAttribute("data-state", state);
     statusEl.textContent = text || "";
@@ -716,13 +720,21 @@
     try {
       // AudioContext creato nel gesto dell'utente (richiesto da Safari/iOS).
       c.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      // il browser sta chiedendo il permesso del microfono: lo diciamo, invece di "Connessione…"
+      var askT = setTimeout(function () { if (call === c && !c.stream && ti.micAsk) setState("connecting", ti.micAsk); }, 1200);
       try {
         c.stream = await navigator.mediaDevices.getUserMedia({
           audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
         });
       } catch (e) {
-        return cleanup(cfg.i18n.micDenied);
+        // Senza microfono (assente o negato) la chiamata parte lo stesso se il visitatore può scrivere: scrive le
+        // domande nella riga del widget e l'assistente risponde a voce e con il sottotitolo. Al servizio arriva silenzio.
+        if (c.closed) return;
+        if (!textOn || !ti.noMic) { clearTimeout(askT); return cleanup(cfg.i18n.micDenied); }
+        c.noMic = true;
+        c.stream = c.ctx.createMediaStreamDestination().stream;
       }
+      clearTimeout(askT);
       if (c.closed) return;
 
       // Cliente collegato: invio cookie + nonce così WordPress sa chi è e passa i suoi ordini.
@@ -739,6 +751,7 @@
       if (/^[a-z]{2}$/.test(browserLang) && browserLang !== pageLang) tb.bl = browserLang;
       // il widget sa mostrare la riga per scrivere: l'assistente può proporla
       if (textOn) tb.text = true;
+      if (c.noMic) tb.nomic = true;
       // negozio Shopify con lo snippet: l'assistente può aggiungere al carrello
       if (!cfg.storeApi && shopRoot()) tb.cart = true;
       var tokenBody = tb.resume || tb.lang || tb.bl || tb.text || tb.cart ? JSON.stringify(tb) : undefined;
@@ -779,8 +792,9 @@
           case "ready_to_start_conversation":
           case "conversation_created":
             c.live = true;
-            if (textOn && textForm.hidden) textOpenBtn.hidden = false;
-            setState("listening", cfg.i18n.listening);
+            if (c.noMic) textShow();
+            else if (textOn && textForm.hidden) textOpenBtn.hidden = false;
+            setState("listening", listenText(c));
             break;
           case "audio_chunk":
             if (msg.audio) playChunk(c, msg.audio);
@@ -792,13 +806,13 @@
             break;
           case "assistant_finished_speaking":
             c.captionNew = true;
-            setState("listening", cfg.i18n.listening);
+            setState("listening", listenText(c));
             break;
           case "user_started_speaking":
           case "interrupted_response":
             stopPlayback(c); // l'utente interrompe l'assistente
             c.captionNew = true;
-            setState("listening", cfg.i18n.listening);
+            setState("listening", listenText(c));
             break;
           case "phonesupport_call":
             if (msg.recap && msg.recap.token) {
